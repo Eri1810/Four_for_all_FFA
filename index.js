@@ -195,12 +195,14 @@ export default {
     if (pathname === '/' || pathname === '/index.html') {
       return pageAsset(request, HOMEPAGE, 'text/html; charset=utf-8', 'no-cache');
     }
-    if (pathname === '/assets/campus-library.webp') {
+    if (pathname === '/campus-library.webp' || pathname === '/assets/campus-library.webp') {
       return pageAsset(request, CAMPUS_PHOTO, 'image/webp', 'public, max-age=86400');
     }
-    if (Object.hasOwn(CLIENT_SCRIPTS, pathname)) {
-      const cacheControl = pathname.startsWith('/ap-') ? 'no-cache' : 'public, max-age=86400';
-      return pageAsset(request, CLIENT_SCRIPTS[pathname], 'text/javascript; charset=utf-8', cacheControl);
+    const scriptPath = pathname.replace(/^\/assets\/(?=course-)/, '/');
+    if (Object.hasOwn(CLIENT_SCRIPTS, scriptPath)) {
+      const updatesFrequently = /^\/(ap-|cuny-major-|major-requirements\.js$)/.test(scriptPath);
+      const cacheControl = updatesFrequently ? 'no-cache' : 'public, max-age=86400';
+      return pageAsset(request, CLIENT_SCRIPTS[scriptPath], 'text/javascript; charset=utf-8', cacheControl);
     }
     return json({ error: 'Page unavailable.' }, 404);
   },
