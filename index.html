@@ -543,7 +543,7 @@ input:not([type="checkbox"]), textarea, select {
 
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   position: relative;
   isolation: isolate;
   min-height: 296px;
@@ -1205,7 +1205,7 @@ dialog::backdrop { background: #142e257a; }
                   </div>
                 </div>
                 <div class="hero-media">
-                  <img src="assets/campus-library.webp" alt="" width="1100" height="733" fetchpriority="high">
+                  <img src="campus-library.webp" alt="Three students studying together in a campus library" width="1100" height="733" fetchpriority="high">
                 </div>
               </div>
               <section class="sample-section" id="sample-plans" aria-labelledby="sample-plans-title">
@@ -3861,6 +3861,7 @@ const HUB_FAQ = [
 // Interface copy is separate from official names, saved plans, and what a student types.
 const UI_LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR', zh: 'zh-CN', vi: 'vi-VN', my: 'my-MM' };
 const UI_ROWS = [
+  ["Three students studying together in a campus library", "Tres estudiantes estudiando juntos en una biblioteca universitaria", "Trois étudiants travaillent ensemble dans une bibliothèque universitaire", "三名学生在校园图书馆一起学习", "Ba sinh viên học cùng nhau trong thư viện trường", "ကျောင်းဝင်းစာကြည့်တိုက်တွင် ကျောင်းသားသုံးဦး အတူတကွ စာလေ့လာနေသည်"],
   ['A separate published outcome also requires {0}.', 'Otro resultado publicado también requiere {0}.', 'Un autre résultat publié exige aussi {0}.', '另一项公开结果还要求完成 {0}。', 'Một kết quả công bố khác cũng yêu cầu {0}.', 'အခြား ထုတ်ပြန်ထားသော ရလဒ်တစ်ခုအတွက် {0} လည်း လိုအပ်ပါသည်။'],
   ['How to apply to CUNY', 'Cómo solicitar ingreso a CUNY', 'Comment postuler à CUNY', '如何申请 CUNY', 'Cách nộp đơn vào CUNY', 'CUNY သို့ လျှောက်ထားနည်း'],
   ['CUNY admission deadlines', 'Fechas límite de admisión de CUNY', 'Dates limites d’admission à CUNY', 'CUNY 申请截止日期', 'Hạn tuyển sinh CUNY', 'CUNY ဝင်ခွင့်လျှောက်လွှာ နောက်ဆုံးရက်များ'],

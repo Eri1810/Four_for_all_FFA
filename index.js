@@ -357,7 +357,7 @@ export default {
     if (pathname === '/' || pathname === '/index.html') {
       return pageAsset(request, HOMEPAGE, 'text/html; charset=utf-8', 'no-cache');
     }
-    if (pathname === '/assets/campus-library.webp') {
+    if (pathname === '/campus-library.webp' || pathname === '/assets/campus-library.webp') {
       return pageAsset(request, CAMPUS_PHOTO, 'image/webp', 'public, max-age=86400');
     }
     if (Object.hasOwn(COURSE_READER_SCRIPTS, pathname)) {
