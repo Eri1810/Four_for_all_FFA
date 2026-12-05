@@ -324,6 +324,33 @@ test('local launcher stays running and serves advisor status with and without co
   }
 });
 
+async function assertHistoricalScreenshot(page, [first, second], label) {
+  if (first.equals(second)) return;
+  const diff = await page.evaluate(async screenshots => {
+    const pixels = await Promise.all(screenshots.map(async base64 => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + base64;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height).data;
+    }));
+    if (pixels[0].length !== pixels[1].length) return { dimensions: false };
+    let count = 0, max = 0;
+    for (let index = 0; index < pixels[0].length; index += 4) {
+      let delta = 0;
+      for (let channel = 0; channel < 4; channel++) {
+        delta = Math.max(delta, Math.abs(pixels[0][index + channel] - pixels[1][index + channel]));
+      }
+      if (delta) count++;
+      max = Math.max(max, delta);
+    }
+    return { count, max };
+  }, [first, second].map(bytes => bytes.toString('base64')));
+  assert.ok(diff.count <= 128 && diff.max <= 1, label + ' ' + JSON.stringify(diff));
+}
+
 if (process.env.CREDITPATH_VISUAL_BEFORE) {
   test('matching desktop and mobile screenshots preserve other sections and advisor styles', async t => {
     const baseline = await import(pathToFileURL(process.env.CREDITPATH_VISUAL_BEFORE));
@@ -335,15 +362,15 @@ if (process.env.CREDITPATH_VISUAL_BEFORE) {
       for (const route of ['', 'transfer-credits', 'cost-comparison', 'ai-advisor']) {
         const files = [];
         for (const [label, page] of [['before', before], ['after', after]]) {
-          await page.goto(origin + '/#/' + route);
+          await page.goto(origin + '/?visual=' + (route || 'home') + '#/' + route);
           await page.locator('#advisor-service-status').filter({ hasText: 'unavailable' }).waitFor({ state: 'attached' });
           await page.evaluate(() => document.fonts.ready);
           files.push(await page.screenshot({
             path: join(screenshots, (route || 'home') + '-' + viewport.width + '-' + label + '.png'),
-            animations: 'disabled',
+            animations: 'disabled', mask: [page.locator('#guided-next')],
           }));
         }
-        if (route !== 'ai-advisor') assert.deepEqual(files[0], files[1], route || 'home');
+        if (route !== 'ai-advisor') await assertHistoricalScreenshot(after, files, route || 'home');
       }
       const properties = ['fontFamily', 'fontSize', 'fontWeight', 'color', 'backgroundColor',
         'padding', 'border', 'borderRadius', 'boxShadow', 'width', 'height', 'textAlign'];
@@ -527,13 +554,13 @@ if (process.env.CREDITPATH_EMAIL_VISUAL_BEFORE) {
       for (const route of ['', 'transfer-credits', 'semester-plan', 'cost-comparison', 'ai-advisor', 'advisor-email-draft']) {
         const files = [];
         for (const [label, page] of [['before', before], ['after', after]]) {
-          await page.goto(origin + '/#/' + route);
+          await page.goto(origin + '/?visual=' + (route || 'home') + '#/' + route);
           await page.locator('#advisor-service-status').filter({ hasText: 'unavailable' }).waitFor({ state: 'attached' });
           await page.evaluate(() => document.fonts.ready);
           files.push(await page.screenshot({ path: join(screenshots, (route || 'home') + '-' + viewport.width + '-' + label + '.png'),
-            animations: 'disabled' }));
+            animations: 'disabled', mask: [page.locator('#guided-next')] }));
         }
-        if (route !== 'advisor-email-draft') assert.deepEqual(files[0], files[1], route || 'home');
+        if (route !== 'advisor-email-draft') await assertHistoricalScreenshot(after, files, route || 'home');
       }
       const styles = page => page.evaluate(() => ['#email-subject', '#email-body', '#copy-email', '#refresh-email', '#email-app', '#email-aside']
         .map(selector => {

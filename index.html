@@ -1084,6 +1084,16 @@ dialog::backdrop { background: #142e257a; }
   .print-plan th, .print-plan td { padding: 1.4mm 2mm; border: 1px solid #bbb; text-align: start; vertical-align: top; }
   .print-plan tr, .print-plan li { break-inside: avoid; }
 }
+/* Preserve the workspace grid and sidebar position; set direction inside text content. */
+html[dir="rtl"] .workspace-frame { direction: ltr; }
+html[dir="rtl"] .app-main :is(h1,h2,h3,p,label,summary,dt,dd,th,li):not([dir]),
+html[dir="rtl"] .sidebar :is(h2,a span:not(.nav-icon)),
+html[dir="rtl"] .workspace-bar #current-view-label,
+html[dir="rtl"] .guided-next, html[dir="rtl"] .app-footer { direction: rtl; }
+html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-course-edit="code"],[data-course-edit="grade"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 </style>
 </head>
 <body>
@@ -1137,6 +1147,7 @@ dialog::backdrop { background: #142e257a; }
           <select id="hub-language" title="Website language">
             <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>
             <option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="my">မြန်မာ</option>
+            <option value="ar" lang="ar" dir="rtl">العربية</option><option value="de" lang="de">Deutsch</option>
           </select>
           <button class="profile-button" id="profile-button" type="button"><span class="profile-initial" id="profile-initial" aria-hidden="true">G</span><span id="profile-label" data-original-content>Guest</span></button>
         </div>
@@ -1426,7 +1437,7 @@ dialog::backdrop { background: #142e257a; }
               <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation"></div>
               <form id="chat-form" class="chat-form">
                 <label class="sr-only" for="chat-question">Ask a question</label>
-                <input id="chat-question" placeholder="Ask me anything about your college journey..." data-original-content maxlength="1500" required autocomplete="off">
+                <input id="chat-question" dir="auto" placeholder="Ask me anything about your college journey..." data-original-content maxlength="1500" required autocomplete="off">
                 <button class="button primary" type="submit">Send</button>
               </form>
             </section>
@@ -1459,12 +1470,12 @@ dialog::backdrop { background: #142e257a; }
               <p class="recipient"><span>To</span> <strong id="email-recipient"></strong></p>
               <div id="email-prompt-field">
                 <label class="field" for="email-prompt" data-i18n="emailPrompt">What would you like to ask your advisor?</label>
-                <input id="email-prompt" type="text" maxlength="360" autocomplete="off">
+                <input id="email-prompt" dir="auto" type="text" maxlength="360" autocomplete="off">
               </div>
               <label class="field" for="email-subject">Subject</label>
-              <input id="email-subject" type="text" maxlength="200">
+              <input id="email-subject" dir="auto" type="text" maxlength="200">
               <label class="field body-label" for="email-body">Message</label>
-              <textarea id="email-body" rows="13" maxlength="7000" spellcheck="true"></textarea>
+              <textarea id="email-body" dir="auto" rows="13" maxlength="7000" spellcheck="true"></textarea>
               <div class="actions">
                 <button type="button" class="button primary" id="copy-email">Copy draft</button>
                 <a class="button secondary" id="email-app">Open email app</a>
@@ -1610,6 +1621,13 @@ dialog::backdrop { background: #142e257a; }
                 <details id="source-drawer"><summary data-i18n="academicSources">Academic sources for this plan</summary><div id="source-content"></div></details>
               </div>
             </div>
+            <details class="panel hub-pad" id="tool-discovery">
+              <summary data-i18n="toolFinder">Find a CreditPath tool</summary>
+              <label class="field" for="tool-search" data-i18n="toolSearch">Search by name or task</label>
+              <input id="tool-search" type="search" maxlength="100" autocomplete="off">
+              <p class="help" id="tool-search-status" role="status"></p>
+              <ul id="tool-results"></ul>
+            </details>
             <section class="panel hub-pad about-project">
               <h3 data-i18n="about">About CreditPath</h3>
               <p class="muted" data-i18n="aboutText">CreditPath grew out of a question about becoming a professional pilot. The student project brings course planning, transfer, flight training, and financial aid together so students can work through routine decisions on their own.</p>
@@ -1678,6 +1696,8 @@ dialog::backdrop { background: #142e257a; }
   <article id="print-plan" class="print-plan"></article>
   <noscript><p class="shell">Enable JavaScript to use CreditPath.</p></noscript>
 
+<script src="workspace/locale.js"></script>
+<script src="workspace/copy.js"></script>
 <script id="creditpath-notices" type="text/plain">
 Tesseract.js and Tesseract.js-core, bundled for browser OCR.
                                  Apache License
@@ -2233,7 +2253,7 @@ function createCunyCatalog(data) {
 const CUNY = createCunyCatalog(JSON.parse(document.getElementById('creditpath-cuny-data').textContent));
 </script>
 <script id="creditpath-aid-content">
-const HUB_LANGUAGES = ['en', 'es', 'fr', 'zh', 'vi', 'my'];
+const HUB_LANGUAGES = CreditPathLocale.legacy;
 
 const HUB_COPY = {
   overview: ["Home", "Inicio", "Accueil", "首页", "Trang chủ", "ပင်မစာမျက်နှာ"],
@@ -2395,6 +2415,33 @@ const HUB_COPY = {
   transcriptFileLimit: ["Only the first {0} files were checked. Upload the rest separately.", "Solo se revisaron los primeros {0} archivos. Sube los demás por separado.", "Seuls les {0} premiers fichiers ont été vérifiés. Importez les autres séparément.", "仅检查了前 {0} 个文件。请单独上传其余文件。", "Chỉ kiểm tra {0} tệp đầu tiên. Hãy tải các tệp còn lại riêng.", "ပထမဖိုင် {0} ခုကိုသာ စစ်ပါသည်။ ကျန်ဖိုင်များ သီးခြားတင်ပါ။"],
   transcriptReviewFields: ["Some rows have missing or uncertain details. Check the original document before confirming.", "Faltan datos o hay datos dudosos. Revisa el documento original antes de confirmar.", "Certaines données manquent ou sont incertaines. Vérifiez le document d’origine avant de confirmer.", "部分记录信息缺失或无法确认。请核对原始文档后再确认。", "Một số dòng thiếu dữ liệu hoặc chưa chắc chắn. Hãy kiểm tra tài liệu gốc trước khi xác nhận.", "အချို့မှတ်တမ်းတွင် အချက်အလက် မပြည့်စုံပါ။ အတည်မပြုမီ မူရင်းစာရွက်စာတမ်းကို စစ်ပါ။"],
   transcriptBadCode: ["Enter a course code such as ENG 101.", "Escribe un código como ENG 101.", "Saisissez un code de cours comme ENG 101.", "请输入课程代码，例如 ENG 101。", "Nhập mã môn như ENG 101.", "ENG 101 ကဲ့သို့ ဘာသာရပ်ကုဒ် ထည့်ပါ။"],
+  toolFinder: ['Find a CreditPath tool', 'Encontrar una herramienta de CreditPath', 'Trouver un outil CreditPath', '查找 CreditPath 工具', 'Tìm công cụ CreditPath', 'CreditPath ကိရိယာ ရှာရန်'],
+  toolSearch: ['Search by name or task', 'Buscar por nombre o tarea', 'Rechercher par nom ou par tâche', '按名称或任务搜索', 'Tìm theo tên hoặc tác vụ', 'အမည် သို့မဟုတ် လုပ်ဆောင်ချက်ဖြင့် ရှာရန်'],
+  toolNoResults: ['No tools found. Try a shorter search.', 'No se encontraron herramientas. Acorta la búsqueda.', 'Aucun outil trouvé. Essayez une recherche plus courte.', '未找到工具。请缩短搜索词。', 'Không tìm thấy công cụ. Hãy thử từ khóa ngắn hơn.', 'ကိရိယာ မတွေ့ပါ။ စကားလုံးတိုတိုဖြင့် ရှာကြည့်ပါ။'],
+  appealsIntro: ["If your college says you lost aid because of Satisfactory Academic Progress, use this checklist to prepare an appeal.", "Si perdiste ayuda por Progreso Académico Satisfactorio, prepara una apelación con esta lista.", "Si vous avez perdu votre aide pour progression insuffisante, préparez un recours à l’aide de cette liste.", "如果因未达到满意学业进展要求而失去资助，可按此清单准备申诉。", "Nếu mất hỗ trợ do không đạt Tiến độ Học tập Đạt yêu cầu, hãy dùng danh sách này để chuẩn bị kháng nghị.", "ပညာရေးတိုးတက်မှု သတ်မှတ်ချက်ကြောင့် အထောက်အပံ့ ဆုံးရှုံးပါက ဤစာရင်းဖြင့် အယူခံပြင်ဆင်ပါ။"],
+  appealStatus: ["Your appeal status", "Estado de tu apelación", "État de votre recours", "申诉状态", "Trạng thái kháng nghị", "အယူခံအခြေအနေ"],
+  deadline: ["Campus deadline", "Fecha límite de la universidad", "Date limite de l’établissement", "院校截止日期", "Hạn của trường", "ကျောင်း၏ နောက်ဆုံးရက်"],
+  status: ["Status", "Estado", "État", "状态", "Trạng thái", "အခြေအနေ"],
+  followUp: ["Follow-up date", "Fecha de seguimiento", "Date de suivi", "跟进日期", "Ngày theo dõi", "နောက်ဆက်တွဲရက်"],
+  appealCampus: ["Check your campus procedure", "Consulta el proceso de tu universidad", "Vérifiez la procédure de votre établissement", "查看院校申诉流程", "Kiểm tra quy trình của trường", "ကျောင်းလုပ်ငန်းစဉ် စစ်ပါ"],
+  appealDraft: ["Draft an appeal statement", "Redactar una declaración de apelación", "Rédiger une déclaration de recours", "起草申诉陈述", "Soạn bản trình bày kháng nghị", "အယူခံစာ မူကြမ်းရေးရန်"],
+  appealDraftNote: ["Replace the brackets with your own details before submitting through your college.", "Sustituye el texto entre corchetes por tus datos antes de presentarlo en tu universidad.", "Remplacez le texte entre crochets par vos informations avant de déposer la demande auprès de votre établissement.", "通过院校提交前，请用你的实际情况替换方括号内的文字。", "Thay phần trong ngoặc bằng thông tin của bạn trước khi nộp qua trường.", "ကျောင်းသို့ မတင်မီ ကွင်းအတွင်းရှိစာကို သင့်အချက်အလက်ဖြင့် အစားထိုးပါ။"],
+  statement: ["Appeal statement", "Declaración de apelación", "Déclaration de recours", "申诉陈述", "Bản trình bày kháng nghị", "အယူခံစာ"],
+  rebuild: ["Build draft", "Crear borrador", "Créer le brouillon", "生成草稿", "Tạo bản nháp", "မူကြမ်း ဖန်တီးရန်"],
+  copy: ["Copy draft", "Copiar borrador", "Copier le brouillon", "复制草稿", "Sao chép bản nháp", "မူကြမ်း ကူးရန်"],
+  loansIntro: ["Compare ways to cover a funding gap and estimate the repayment cost of a loan.", "Compara formas de cubrir un faltante y estima el costo de pagar un préstamo.", "Comparez les moyens de combler un manque de financement et estimez le coût du remboursement.", "比较填补资金缺口的方法，并估算贷款偿还成本。", "So sánh cách bù thiếu hụt tài chính và ước tính chi phí trả nợ.", "လိုငွေဖြည့်နည်းများကို နှိုင်းယှဉ်ပြီး ချေးငွေပြန်ဆပ်စရိတ် ခန့်မှန်းပါ။"],
+  loanTitle: ["How student loans differ", "En qué se diferencian los préstamos estudiantiles", "Différences entre les prêts étudiants", "学生贷款有何不同", "Các khoản vay sinh viên khác nhau thế nào", "ကျောင်းသားချေးငွေများ ကွာခြားပုံ"],
+  loanEstimate: ["Estimate a monthly payment", "Estimar una cuota mensual", "Estimer une mensualité", "估算月供", "Ước tính khoản trả hàng tháng", "လစဉ်ပေးချေမှု ခန့်မှန်းရန်"],
+  loanExplain: ["Fixed-rate estimate with equal monthly payments. Enter the amount and rate from an offer.", "Estimación con interés fijo y cuotas iguales. Introduce el importe y la tasa de una oferta.", "Estimation à taux fixe et mensualités égales. Saisissez le montant et le taux d’une offre.", "按固定利率和等额月供估算。请输入报价中的金额和利率。", "Ước tính với lãi suất cố định và các khoản trả đều. Nhập số tiền và lãi suất từ báo giá.", "အတိုးနှုန်းသတ်မှတ်ပြီး လစဉ်အညီ ပေးရမည့် ခန့်မှန်းချက်။ ကမ်းလှမ်းချက်မှ ပမာဏနှင့်နှုန်းကို ထည့်ပါ။"],
+  principal: ["Amount borrowed ($)", "Importe prestado ($)", "Montant emprunté ($)", "贷款金额（美元）", "Số tiền vay ($)", "ချေးငွေပမာဏ ($)"],
+  apr: ["Annual interest rate (%)", "Tasa de interés anual (%)", "Taux d’intérêt annuel (%)", "年利率（%）", "Lãi suất hàng năm (%)", "နှစ်စဉ်အတိုးနှုန်း (%)"],
+  years: ["Repayment years", "Años de amortización", "Durée de remboursement (ans)", "还款年限", "Số năm trả nợ", "ပြန်ဆပ်မည့် နှစ်များ"],
+  calculate: ["Calculate repayment", "Calcular el pago", "Calculer le remboursement", "计算还款金额", "Tính khoản trả nợ", "ပြန်ဆပ်ငွေ တွက်ရန်"],
+  resourcesIntro: ["Find answers, official applications, and the sources behind your route.", "Encuentra respuestas, solicitudes oficiales y las fuentes de tu plan.", "Trouvez des réponses, les demandes officielles et les sources de votre parcours.", "查找解答、官方申请入口以及规划所用的来源。", "Tìm câu trả lời, đơn đăng ký chính thức và nguồn của lộ trình.", "အဖြေများ၊ တရားဝင်လျှောက်လွှာနှင့် လမ်းကြောင်းရင်းမြစ်များကို ရှာပါ။"],
+  academicSources: ["Academic sources for this plan", "Fuentes académicas de este plan", "Sources académiques de ce plan", "此规划的学业来源", "Nguồn học thuật của kế hoạch", "အစီအစဉ်၏ ပညာရေးရင်းမြစ်များ"],
+  about: ["About CreditPath", "Acerca de CreditPath", "À propos de CreditPath", "关于 CreditPath", "Giới thiệu CreditPath", "CreditPath အကြောင်း"],
+  aboutText: ["CreditPath grew out of a question about becoming a professional pilot. The student project brings course planning, transfer, flight training, and financial aid together so students can work through routine decisions on their own.", "CreditPath nació de una pregunta sobre cómo ser piloto profesional. Este proyecto estudiantil reúne planificación académica, transferencia, formación de vuelo y ayuda financiera.", "CreditPath est né d’une question sur le métier de pilote. Ce projet étudiant réunit planification des cours, transfert, formation au pilotage et aides financières.", "CreditPath 源于一个如何成为职业飞行员的问题。这个学生项目整合了选课规划、转学、飞行训练和助学资助。", "CreditPath bắt đầu từ câu hỏi về nghề phi công. Dự án sinh viên kết hợp lập kế hoạch môn học, chuyển trường, đào tạo bay và hỗ trợ tài chính.", "CreditPath သည် လေယာဉ်မှူးဖြစ်ရန် မေးခွန်းမှ စတင်ခဲ့သည်။ ဤကျောင်းသားစီမံကိန်းတွင် ဘာသာရပ်အစီအစဉ်၊ ကျောင်းပြောင်းမှု၊ လေယာဉ်သင်တန်းနှင့် ငွေကြေးအထောက်အပံ့တို့ ပါဝင်သည်။"],
+  footer: ["CreditPath · Independent student project", "CreditPath · Proyecto estudiantil independiente", "CreditPath · Projet étudiant indépendant", "CreditPath · 独立学生项目", "CreditPath · Dự án sinh viên độc lập", "CreditPath · လွတ်လပ်သော ကျောင်းသားစီမံကိန်း"],
   advisorGreeting: ["Hi! I'm your CreditPath Academic Advisor. How can I help you with your college journey today?", "¡Hola! Soy tu asesor académico de CreditPath. ¿Cómo puedo ayudarte hoy con tus estudios?", "Bonjour ! Je suis votre conseiller pédagogique CreditPath. Comment puis-je vous aider dans votre parcours aujourd’hui ?", "你好！我是你的 CreditPath 学业顾问。今天我可以怎样帮助你规划大学之路？", "Chào bạn! Tôi là cố vấn học tập CreditPath của bạn. Hôm nay tôi có thể giúp gì cho hành trình đại học của bạn?", "မင်္ဂလာပါ။ ကျွန်ုပ်က CreditPath ပညာရေးအကြံပေးပါ။ သင့်ကောလိပ်ခရီးအတွက် ဒီနေ့ ဘာကူညီပေးရမလဲ။"],
   advisorPlaceholder: ["Ask me anything about your college journey...", "Pregúntame sobre tu trayectoria universitaria...", "Posez-moi vos questions sur votre parcours universitaire…", "有任何大学规划问题，都可以问我…", "Hãy hỏi tôi về hành trình đại học của bạn...", "သင့်ကောလိပ်ပညာရေးအကြောင်း မေးနိုင်ပါတယ်…"],
   advisorUnavailable: ["Connected AI is unavailable. You can still use the built-in guide.", "La IA conectada no está disponible. Aún puedes usar la guía integrada.", "L’IA connectée est indisponible. Vous pouvez utiliser le guide intégré.", "联网 AI 不可用，你仍可使用内置指南。", "AI kết nối hiện không khả dụng. Bạn vẫn có thể dùng hướng dẫn tích hợp.", "ချိတ်ဆက်ထားသည့် AI ကို မရနိုင်သေးပါ။ ပါဝင်ပြီးသား လမ်းညွှန်ကို သုံးနိုင်ပါတယ်။"],
@@ -2573,8 +2620,22 @@ const HUB_FAQ = [
 </script>
 <script id="creditpath-localization">
 // Interface copy is separate from official names, saved plans, and what a student types.
-const UI_LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR', zh: 'zh-CN', vi: 'vi-VN', my: 'my-MM' };
+
 const UI_ROWS = [
+  ["{0} credits", "{0} créditos", "{0} crédits", "{0} 学分", "{0} tín chỉ", "ခရက်ဒစ် {0}"],
+  ["Estimated net cost", "Costo neto estimado", "Coût net estimé", "预计净费用", "Chi phí ròng ước tính", "ခန့်မှန်းအသားတင် ကုန်ကျစရိတ်"],
+  ["Loan repayment estimate", "Estimación de pago del préstamo", "Estimation du remboursement", "预计贷款还款额", "Ước tính trả nợ", "ချေးငွေပြန်ဆပ်မှု ခန့်မှန်းချက်"],
+  ["Loan amount ($)", "Importe del préstamo ($)", "Montant du prêt ($)", "贷款金额（美元）", "Số tiền vay ($)", "ချေးငွေပမာဏ ($)"],
+  ["Calculate payment", "Calcular cuota", "Calculer la mensualité", "计算月供", "Tính khoản thanh toán", "ပေးချေရမည့်ငွေ တွက်ရန်"],
+  ["Review your draft", "Revisa tu borrador", "Vérifiez votre brouillon", "检查草稿", "Kiểm tra bản nháp", "မူကြမ်းကို စစ်ဆေးပါ"],
+  ["Check that the message asks the questions you want the college to answer.", "Comprueba que el mensaje incluya las preguntas que quieres que responda tu universidad.", "Vérifiez que le message pose les questions auxquelles votre établissement doit répondre.", "请确认邮件列出了你希望院校回答的问题。", "Kiểm tra xem thư có nêu những câu hỏi bạn muốn trường trả lời không.", "ကျောင်းက ဖြေစေလိုသည့် မေးခွန်းများ စာထဲတွင် ပါမပါ စစ်ပါ။"],
+  ["The built-in guide has limited answers in this language. You can use the tool links or ask with connected AI if available.", "La guía integrada ofrece respuestas limitadas en este idioma. Usa los enlaces a las herramientas o consulta la IA conectada si está disponible.", "Le guide intégré propose des réponses limitées dans cette langue. Utilisez les liens vers les outils ou l’IA connectée si elle est disponible.", "内置指南在此语言中的回答有限。你可以使用工具链接，或在联网 AI 可用时提问。", "Hướng dẫn tích hợp có câu trả lời hạn chế bằng ngôn ngữ này. Dùng liên kết công cụ hoặc hỏi AI kết nối nếu có.", "ဤဘာသာစကားဖြင့် လမ်းညွှန်၏ အဖြေများ အကန့်အသတ်ရှိပါသည်။ ကိရိယာလင့်ခ်များ သုံးပါ သို့မဟုတ် ချိတ်ဆက် AI ရရှိလျှင် မေးပါ။"],
+  ["That question is outside the scope of academic advising.", "Esa pregunta está fuera del ámbito de la orientación académica.", "Cette question ne relève pas de l’orientation universitaire.", "这个问题不属于学业咨询范围。", "Câu hỏi này nằm ngoài phạm vi tư vấn học tập.", "ဤမေးခွန်းသည် ပညာရေးအကြံပေးမှု နယ်ပယ်အပြင်ဘက်တွင် ရှိပါသည်။"],
+  ["FAFSA Submission Summary", "Resumen de envío de la FAFSA", "Récapitulatif de la demande FAFSA", "FAFSA 提交摘要", "Bản tóm tắt nộp FAFSA", "FAFSA တင်သွင်းမှု အနှစ်ချုပ်"],
+  ["Federal Student Aid types", "Tipos de ayuda federal para estudiantes", "Types d’aides fédérales aux étudiants", "联邦学生资助类型", "Các loại hỗ trợ sinh viên liên bang", "ဖက်ဒရယ် ကျောင်းသားအထောက်အပံ့ အမျိုးအစားများ"],
+  ["Where can I check my FAFSA status?", "¿Dónde puedo consultar el estado de mi FAFSA?", "Où puis-je vérifier l’état de ma demande FAFSA ?", "在哪里查看 FAFSA 的状态？", "Tôi có thể kiểm tra trạng thái FAFSA ở đâu?", "FAFSA အခြေအနေကို ဘယ်မှာ စစ်နိုင်ပါသလဲ။"],
+  ["What happens to my transfer credits?", "¿Qué pasa con mis créditos al transferirme?", "Que deviennent mes crédits si je change d’établissement ?", "转学时我的学分会如何处理？", "Tín chỉ của tôi được tính thế nào khi chuyển trường?", "ကျောင်းပြောင်းလျှင် ခရက်ဒစ်များကို မည်သို့ ထည့်တွက်ပါသလဲ။"],
+  ["Set aside personal details and use your college’s secure channel for documents.", "Omite los datos personales y usa el canal seguro de tu universidad para los documentos.", "Pour les documents et les données personnelles, utilisez le canal sécurisé de votre établissement.", "请通过院校的安全渠道提交文件和个人信息。", "Hãy dùng kênh an toàn của trường cho tài liệu và thông tin cá nhân.", "စာရွက်စာတမ်းနှင့် ကိုယ်ရေးအချက်အလက်အတွက် ကျောင်း၏ လုံခြုံသော လမ်းကြောင်းကို သုံးပါ။"],
   ['A separate published outcome also requires {0}.', 'Otro resultado publicado también requiere {0}.', 'Un autre résultat publié exige aussi {0}.', '另一项公开结果还要求完成 {0}。', 'Một kết quả công bố khác cũng yêu cầu {0}.', 'အခြား ထုတ်ပြန်ထားသော ရလဒ်တစ်ခုအတွက် {0} လည်း လိုအပ်ပါသည်။'],
   ['How to apply to CUNY', 'Cómo solicitar ingreso a CUNY', 'Comment postuler à CUNY', '如何申请 CUNY', 'Cách nộp đơn vào CUNY', 'CUNY သို့ လျှောက်ထားနည်း'],
   ['CUNY admission deadlines', 'Fechas límite de admisión de CUNY', 'Dates limites d’admission à CUNY', 'CUNY 申请截止日期', 'Hạn tuyển sinh CUNY', 'CUNY ဝင်ခွင့်လျှောက်လွှာ နောက်ဆုံးရက်များ'],
@@ -3369,6 +3430,7 @@ const UI_ROWS = [
   ["I plan to finish {0} at {1} before transferring to {2} for {3}. I would appreciate your help reviewing my courses.", "Planeo terminar {0} en {1} antes de transferirme a {2} para estudiar {3}. Agradecería su ayuda para revisar mis materias.", "Je prévois de terminer {0} à {1} avant de poursuivre {3} à {2}. Je vous serais reconnaissant de m’aider à examiner mes cours.", "我计划先在 {1} 完成 {0}，再转入 {2} 攻读 {3}。希望您能帮我核对已修课程。", "Tôi dự định hoàn thành {0} tại {1}, sau đó chuyển đến {2} để học {3}. Mong quý trường giúp xem xét các môn của tôi.", "{1} တွင် {0} ပြီးလျှင် {3} အတွက် {2} သို့ ပြောင်းရန် စီစဉ်ထားပါသည်။ တက်ခဲ့သော ဘာသာရပ်များကို စစ်ဆေးပေးစေလိုပါသည်။"],
   ["I plan to study {0} at {1}. Could you help me see how my courses from {2} would apply?", "Planeo estudiar {0} en {1}. ¿Podrían indicarme cómo se aplicarían mis materias de {2}?", "Je prévois d’étudier en {0} à {1}. Pourriez-vous m’aider à voir comment les cours suivis à {2} seraient pris en compte ?", "我计划在 {1} 攻读 {0}。请问我在 {2} 修读的课程可以如何计入？", "Tôi dự định học {0} tại {1}. Xin cho biết các môn tôi học ở {2} có thể được tính như thế nào.", "{1} တွင် {0} တက်ရန် စီစဉ်ထားပါသည်။ {2} တွင် တက်ခဲ့သော ဘာသာရပ်များကို မည်သို့ ထည့်တွက်နိုင်သလဲ ပြောပြပေးပါ။"],
   ["I can share course descriptions, syllabi, or a transcript if helpful. Thank you for your time.", "Puedo compartir descripciones de las materias, programas o un expediente académico si les sirve. Gracias por su tiempo.", "Je peux transmettre des descriptifs de cours, des programmes détaillés ou un relevé de notes si nécessaire. Merci pour votre temps.", "如有需要，我可以提供课程说明、教学大纲或成绩单。感谢您抽出时间。", "Tôi có thể gửi mô tả môn học, đề cương hoặc bảng điểm nếu cần. Cảm ơn quý trường đã dành thời gian.", "လိုအပ်လျှင် ဘာသာရပ်ဖော်ပြချက်၊ သင်ရိုးညွှန်းတမ်း သို့မဟုတ် အမှတ်စာရင်း ပေးနိုင်ပါသည်။ အချိန်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။"],
+  ["Open {0}.", "Abre {0}.", "Ouvrez {0}.", "打开{0}。", "Mở {0}.", "{0} ကို ဖွင့်ပါ။"],
   ["Best regards,", "Atentamente,", "Cordialement,", "此致敬礼！", "Trân trọng,", "လေးစားစွာဖြင့်၊"],
   ["[Your name]", "[Tu nombre]", "[Votre nom]", "[你的姓名]", "[Tên của bạn]", "[သင့်အမည်]"],
   ["First-semester advising for {0}", "Asesoría para el primer semestre de {0}", "Orientation pour le premier semestre de {0}", "关于 {0} 首学期的选课咨询", "Xin tư vấn học kỳ đầu cho {0}", "{0} ၏ ပထမစာသင်နှစ်ဝက် အကြံဉာဏ် တောင်းခံခြင်း"],
@@ -3404,8 +3466,9 @@ function uiKey(value) {
   return value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+const extraUi = new Map(CreditPathCopy.phrases.map(phrase => [uiKey(phrase), phrase]));
 const uiExact = new Map(UI_ROWS.map(row => [uiKey(row[0]), row]));
-const uiPatterns = UI_ROWS.filter(row => /\{\d+\}/.test(row[0])).map(row => {
+const uiPatterns = [...UI_ROWS, ...[...extraUi].filter(([key]) => !uiExact.has(key)).map(([, phrase]) => [phrase])].filter(row => /\{\d+\}/.test(row[0])).map(row => {
   const tokens = uiKey(row[0]).split(/(\{\d+\})/);
   const order = tokens.filter((_, i) => i % 2 === 1).map(part => Number(part.slice(1, -1)));
   const expression = tokens.map((part, i) => i % 2 === 1 ? '([\\s\\S]+?)'
@@ -3414,26 +3477,29 @@ const uiPatterns = UI_ROWS.filter(row => /\{\d+\}/.test(row[0])).map(row => {
 }).sort((a, b) => b.row[0].length - a.row[0].length);
 
 function uiLocale() {
-  return UI_LOCALES[document.documentElement.lang] ?? UI_LOCALES.en;
+  return CreditPathLocale.locale(document.documentElement.lang);
 }
 
 function uiText(english, values, language = document.documentElement.lang) {
   if (typeof english !== 'string' || !english) return english;
-  const index = Math.max(0, HUB_LANGUAGES.indexOf(language));
+  const index = HUB_LANGUAGES.indexOf(language);
   const compact = english.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
   const exact = uiExact.get(uiKey(english));
   const format = (text, args) => text.replace(/\{(\d+)\}/g, (marker, i) => args[i] ?? marker);
 
-  if (values) return format((index && exact?.[index]) || english, values);
-  if (!index || !compact) return english;
-  if (exact) return english.replace(english.trim(), () => exact[index]);
+  const extra = extraUi.get(uiKey(english));
+  const localized = CreditPathCopy.get('ui', extra, language) ?? exact?.[index];
+  if (values) return format(localized || english, values);
+  if (language === 'en' || !compact) return english;
+  if (localized) return english.replace(english.trim(), () => localized);
 
   for (const { row, order, pattern } of uiPatterns) {
     const match = pattern.exec(compact);
     if (!match) continue;
     const args = [];
     order.forEach((id, i) => { args[id] = uiText(match[i + 1], undefined, language); });
-    return english.replace(english.trim(), () => format(row[index], args));
+    const template = CreditPathCopy.get('ui', row[0], language) ?? row[index];
+    if (template) return english.replace(english.trim(), () => format(template, args));
   }
   return english;
 }
@@ -3465,12 +3531,20 @@ function advisorQuestionForGuide(question) {
     [/recours|apelaci[oó]n|申诉|kháng nghị|အယူခံ/iu, 'SAP appeal'],
     [/admisi[oó]n|admission|录取|招生|tuyển sinh|ဝင်ခွင့်/iu, 'admissions'],
     [/primer a[ñn]o|premi[eè]re ann[eé]e|大一|新生|năm nhất|ပထမနှစ်/iu, 'first year'],
+    [/studiengebühr|studienkosten|رسوم|تكلف/iu, 'cost'],
+    [/semester|الفصل الدراسي/iu, 'semester'],
+    [/hochschulwechsel|anrechn|تحويل|ساعات معتمدة/iu, 'transfer credits'],
+    [/stipendi|منح دراسية/iu, 'scholarships'],
+    [/darlehen|قرض/iu, 'loans'],
+    [/studienförder|المساعدة المالية/iu, 'financial aid'],
+    [/zulassung|bewerbung|القبول|التقديم/iu, 'admissions'],
+    [/master|الدراسات العليا|ماجستير/iu, 'graduate education'],
   ];
   return [question, ...topicHints.filter(([pattern]) => pattern.test(question)).map(([, hint]) => hint)].join(' ');
 }
 
 const UI_TEXT_ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'alt', 'label'];
-const originalContentSelector = 'script, style, [data-original-content]';
+const originalContentSelector = 'script, style, [data-original-content], .course-name, .course-code';
 
 function translateUiValue(node, name, read, write) {
   let originals = uiOriginal.get(node);
@@ -3504,7 +3578,7 @@ function translateUiNode(node) {
 }
 
 function localizeWorkspace() {
-  document.title = 'CreditPath · ' + t('product');
+  document.title = 'CreditPath · ' + navTitle(activeTab);
   translateUiNode(document.body);
 }
 
@@ -3741,6 +3815,8 @@ function setupSemesterPlanning() {
 <script src="advisor/navigation.js"></script>
 <script src="advisor/email.js"></script>
 <script src="transcript/parser.js"></script>
+<script src="workspace/router.js"></script>
+<script src="workspace/discovery.js"></script>
 <script id="creditpath-hub">
 const HUB_KEY = 'creditpath-student-hub-v1';
 const LEGACY_KEY = 'creditpath-cuny-v1';
@@ -3813,7 +3889,7 @@ function writeJson(key, value) {
 
 function loadProfiles() {
   const saved = storedJson(HUB_KEY + ':profiles');
-  const language = HUB_LANGUAGES.includes(saved?.language) ? saved.language : 'en';
+  const language = CreditPathLocale.validate(saved?.language);
   if (SAMPLE_PLAN) return { names: [], active: 'guest', language };
   const names = Array.isArray(saved?.names) ? saved.names.filter(profile =>
     typeof profile?.name === 'string' && profile.name.trim() && profile.name.length <= 30 &&
@@ -3872,19 +3948,22 @@ function readHubState(saved = SAMPLE_PLAN
 }
 
 function translateList(values) {
-  return values[HUB_LANGUAGES.indexOf(hubProfiles.language)] ?? values[0];
+  return values[HUB_LANGUAGES.indexOf(hubProfiles.language)] ?? uiText(values[0]);
 }
 
 function t(key) {
-  return HUB_COPY[key] ? translateList(HUB_COPY[key]) : key;
+  return CreditPathCopy.get('hub', key, hubProfiles.language) ??
+    (Object.hasOwn(HUB_COPY, key) ? translateList(HUB_COPY[key]) : key);
 }
 
 function applyLanguage() {
   byId('hub-language').value = hubProfiles.language;
   document.documentElement.lang = hubProfiles.language;
+  document.documentElement.dir = CreditPathLocale.direction(hubProfiles.language);
+  document.title = 'CreditPath · ' + navTitle(activeTab);
   document.querySelectorAll('[data-i18n]').forEach(element => {
     const key = element.dataset.i18n;
-    if (HUB_COPY[key]) element.textContent = t(key);
+    if (Object.hasOwn(HUB_COPY, key)) element.textContent = t(key);
   });
   updateProfileLabel();
   updateSaveStatus();
@@ -4037,6 +4116,7 @@ function renderCollegeApplication(id, campus, type, program) {
 
 function renderHub(tab) {
   byId('current-view-label').textContent = navTitle(tab);
+  document.title = 'CreditPath · ' + navTitle(tab);
   if (tab === 'overview') renderOverview();
   if (tab === 'first-year') renderCollegeApplication('first-year-application', state.firstYear.campus,
     'first-year', TRACKS[state.firstYear.start]);
@@ -4052,7 +4132,28 @@ function renderHub(tab) {
   if (tab === 'appeals') renderAppeal();
   if (tab === 'deadlines') renderDeadlines();
   if (tab === 'loans') renderLoans();
-  if (tab === 'resources') renderResources();
+  if (tab === 'resources') {
+    renderResources();
+    renderToolDiscovery();
+  }
+}
+
+function discoveryViews() {
+  return [...NAV_LINKS].map(([page, link]) => ({ page, label: navTitle(page), href: link.getAttribute('href') }));
+}
+
+function renderToolDiscovery() {
+  const results = CreditPathDiscovery.find(byId('tool-search').value, advisorEnvironment(), discoveryViews());
+  byId('tool-search-status').textContent = results.length ? '' : t('toolNoResults');
+  byId('tool-results').replaceChildren(...results.map(({ id, label, href }) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.textContent = label;
+    link.href = href;
+    if (id) link.dataset.toolFeature = id;
+    item.append(link);
+    return item;
+  }));
 }
 
 function aidProgress() {
@@ -4100,6 +4201,8 @@ function showAidProgress() {
   byId('aid-progress').textContent = `${done}/${total} ${t('completed')}`;
 }
 
+const aidBudgetDrafts = new WeakMap();
+
 function renderAid() {
   byId('aid-verification').innerHTML = '<span class="verification">' +
     escapeHtml(uiText('2026–27 and 2027–28 aid guidance · Last verified {0}', [termDate(SOURCE_REVIEW_DATE, true)])) +
@@ -4119,8 +4222,9 @@ function renderAid() {
   byId('aid-transfer-field').hidden = !estimate.localRoute;
   if (estimate.localRoute) byId('aid-transfer-label').textContent = uiText(
     'Grants and scholarships after starting at {0} ($)', [COLLEGES[estimate.localCampus].short]);
-  byId('aid-direct').value = budget.directAid;
-  byId('aid-transfer').value = budget.transferAid;
+  const draft = aidBudgetDrafts.get(budget);
+  byId('aid-direct').value = draft?.direct ?? budget.directAid;
+  byId('aid-transfer').value = draft?.transfer ?? budget.transferAid;
   byId('aid-budget-status').textContent = '';
 }
 
@@ -4343,9 +4447,12 @@ function chatIntroduction() {
 
 function renderThreadList() {
   const { items, selected } = chatThreads();
-  byId('chat-thread').replaceChildren(...items.map(thread => new Option(
-    thread.messages[0]?.text.slice(0, 45)
-      || uiText('New conversation'), thread.id, false, thread.id === selected)));
+  byId('chat-thread').replaceChildren(...items.map(thread => {
+    const option = new Option(thread.messages[0]?.text.slice(0, 45)
+      || uiText('New conversation'), thread.id, false, thread.id === selected);
+    if (thread.messages[0]) option.dataset.originalContent = '';
+    return option;
+  }));
 }
 
 function renderAdvisorMode() {
@@ -4396,8 +4503,8 @@ async function sendLiveQuestion(question, data, history, signal) {
 }
 
 function builtInReply(question, data, history) {
-  const retrieved = CreditPathKnowledge.retrieve(question, history, advisorDirectory);
   const guideQuestion = advisorQuestionForGuide(question);
+  const retrieved = CreditPathKnowledge.retrieve(guideQuestion, history, advisorDirectory);
   // Keep published equivalencies and personal credit decisions in the existing matching engine.
   const courseCodes = Array.from(guideQuestion.toUpperCase().matchAll(CODE_PATTERN), item => courseCode(item[0])).filter(Boolean);
   const origin = COLLEGES[state.journey.origin];
@@ -4426,14 +4533,18 @@ function builtInReply(question, data, history) {
   }
   if (aid) return aid;
   const spanish = hubProfiles.language === 'es';
+  const limitedLanguage = ['ar', 'de'].includes(hubProfiles.language);
   return {
-    text: retrieved.educational
-      ? spanish ? '¿Qué universidad, carrera o curso quieres consultar? Con ese dato puedo buscar la fuente pertinente.'
-        : 'Which college, program, or course are you asking about? That will help identify the relevant requirements or next step.'
-      : spanish ? 'Esa pregunta está fuera del ámbito de la orientación académica.'
-        : 'That question is outside the scope of academic advising.',
+    localizedLimit: limitedLanguage,
+    text: limitedLanguage
+      ? uiText('The built-in guide has limited answers in this language. You can use the tool links or ask with connected AI if available.')
+      : retrieved.educational
+        ? spanish ? '¿Qué universidad, carrera o curso quieres consultar? Con ese dato puedo buscar la fuente pertinente.'
+          : 'Which college, program, or course are you asking about? That will help identify the relevant requirements or next step.'
+        : spanish ? 'Esa pregunta está fuera del ámbito de la orientación académica.'
+          : 'That question is outside the scope of academic advising.',
     sources: [],
-    localOnly: !retrieved.educational,
+    localOnly: !retrieved.educational && !['ar', 'de'].includes(hubProfiles.language),
   };
 }
 
@@ -4446,7 +4557,11 @@ async function handleAdvisorQuestion(value) {
     .slice(-4).map(message => CreditPathPrivacy.redact(message.text, 350));
   const controller = new AbortController();
   advisorRequest = controller;
-  const navigation = CreditPathNavigation.guide(question, advisorEnvironment());
+  const environment = advisorEnvironment();
+  const discovered = CreditPathDiscovery.navigation(question, environment, discoveryViews());
+  const navigation = CreditPathNavigation.guide(question, environment) ?? (discovered ? {
+    text: uiText('Open {0}.', [discovered.label]), actions: [discovered.id], sources: [],
+  } : null);
   const privateQuestion = CreditPathPrivacy.blocked(value);
   const answer = { type: 'advisor', mode: 'pending' };
   const route = emailRouteKey();
@@ -4455,7 +4570,7 @@ async function handleAdvisorQuestion(value) {
   byId('chat-question').value = '';
   byId('chat-question').focus({ preventScroll: true });
   try {
-    if ((!navigation || /\?\s+\S/u.test(question)) && !privateQuestion) {
+    if ((!navigation || /[?؟]\s+\S/u.test(question)) && !privateQuestion) {
       renderAdvisor();
       await advisorDirectoryReady;
     }
@@ -4468,7 +4583,7 @@ async function handleAdvisorQuestion(value) {
       if (context.topic) answer.emailResearch = { id: ++emailActivityId, route, context };
     }
     const data = current();
-    const parts = (question).split(/(?<=\?)\s+(?=\S)/u).slice(0, 4);
+    const parts = (question).split(/(?<=[?؟])\s+(?=\S)/u).slice(0, 4);
     const mixed = parts.length > 1 && !privateQuestion ? parts.map(part =>
       CreditPathNavigation.guide(part, advisorEnvironment()) ?? builtInReply(part, data, history)) : null;
     const combined = mixed ? {
@@ -4481,7 +4596,10 @@ async function handleAdvisorQuestion(value) {
     const local = privateQuestion
       ? { text: t('advisorPrivateInput'), sources: [] }
       : combined ?? navigation ?? builtInReply(question, data, history);
-    Object.assign(answer, local, { mode: 'guide' });
+    const translated = localizeUiProse(local.text);
+    const showLanguageLimit = ['ar', 'de'].includes(hubProfiles.language) && !navigation && !privateQuestion &&
+      !local.localizedLimit && !local.actions?.length && translated === local.text;
+    Object.assign(answer, local, { mode: 'guide', showLanguageLimit });
     if (!liveAdvisorEnabled || navigation || privateQuestion || local.planFinding || local.localOnly) return;
 
     answer.mode = 'pending';
@@ -4547,8 +4665,16 @@ function startHub() {
       dismissSidebar();
     }
   });
+  byId('tool-search').addEventListener('input', renderToolDiscovery);
+  byId('tool-results').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.dataset.toolFeature && CreditPathNavigation.show(link.dataset.toolFeature, advisorEnvironment())) event.preventDefault();
+  });
   byId('hub-language').addEventListener('change', event => {
-    hubProfiles.language = event.target.value;
+    const language = CreditPathLocale.validate(event.target.value);
+    if (hubProfiles.language === language) return;
+    hubProfiles.language = language;
     writeJson(HUB_KEY + ':profiles', hubProfiles);
     applyLanguage();
     const appealText = byId('appeal-text');
@@ -4590,11 +4716,16 @@ function startHub() {
     saveState();
     showAidProgress();
   });
+  byId('aid-budget-form').addEventListener('input', () => {
+    const { budget } = financeContext();
+    aidBudgetDrafts.set(budget, { direct: byId('aid-direct').value, transfer: byId('aid-transfer').value });
+  });
   byId('aid-budget-form').addEventListener('submit', event => {
     event.preventDefault();
     const { budget, estimate } = financeContext();
     budget.directAid = Number(byId('aid-direct').value || 0);
     if (estimate.localRoute) budget.transferAid = Number(byId('aid-transfer').value || 0);
+    aidBudgetDrafts.delete(budget);
     const saved = saveState();
     byId('aid-budget-status').textContent = saved ? t('budgetSaved') : 'Aid totals updated for this session.';
   });
@@ -4777,6 +4908,7 @@ async function importWorkspace(event) {
       throw new Error('Invalid plan');
     }
     if (hubProfiles.active !== profile || !byId('plan-file-dialog').open || busyImport) return;
+    if (!window.confirm(uiText('Importing replaces the saved plan and aid checklist in this profile.'))) return;
     applyWorkspace(createState(backup.plan), readHubState(backup.aid));
     const saved = saveState();
     input.value = '';
@@ -6305,7 +6437,7 @@ function renderSources(track) {
   byId('source-content').innerHTML = `
     ${sourceList([...new Set(['explorer', 'bmccCosts', ...track.sources,
       ...(TRACKS[state.journey.startProgram]?.campus === 'lagcc' ? TRACKS[state.journey.startProgram].sources : [])])])}
-    <p>Transfer data checked ${new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+    <p>Transfer data checked ${new Intl.DateTimeFormat(uiLocale(), { dateStyle: 'long', timeZone: 'UTC' })
       .format(new Date(CUNY.collectedOn))}. ${CUNY.coverage.transferRuleCount} rules for BMCC courses across ${CUNY.coverage.destinationInstitutionCount} CUNY destinations.
       ${sourceLink('trex-map-to-major')}</p>
     <p>Estimates use the displayed rates for every modeled term. Course availability,
@@ -6343,44 +6475,21 @@ function activateTab(tab) {
   renderNextStep(tab);
 }
 
-function tabFromLocation() {
-  return ROUTE_TABS.get(location.hash) ?? (SAMPLE_PLAN ? SAMPLE_VIEWS[SAMPLE_PLAN] : 'overview');
-}
-
-function showTab(tab) {
+function showTab(tab, scroll = 0) {
   closeSidebar();
-  activateTab(tab);
+  if (activeTab !== tab) activateTab(tab);
   const heading = viewHeading(tab);
   if (heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: scroll, behavior: 'instant' });
 }
 
 function openTab(tab) {
-  const route = NAV_LINKS.get(tab)?.getAttribute('href');
-  if (!route) return;
-  if (location.hash !== route) {
-    try {
-      history.pushState(null, '', route);
-    } catch {
-      // Some browsers restrict the History API for local files.
-      location.hash = route;
-    }
-  }
-  showTab(tab);
+  const currentView = activeTab === tab;
+  if (router.open(tab) && currentView && tab === 'email') renderEmail();
 }
-
-function followLocation() {
-  if (location.hash && !location.hash.startsWith('#/')) return;
-  const tab = tabFromLocation();
-  if (activeTab === tab) return;
-  showTab(tab);
-}
-
-window.addEventListener('popstate', followLocation);
-window.addEventListener('hashchange', followLocation);
 
 function renderNextStep(tab) {
   const next = NEXT_STEPS[tab];
@@ -6423,6 +6532,12 @@ byId('course-list').addEventListener('change', event => {
 });
 
 document.addEventListener('click', event => {
+  if (event.target.closest('.skip-link') && !event.defaultPrevented &&
+      !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    byId('planner').focus();
+    return;
+  }
   if (event.target.closest('#transfer-application .application-requirements') &&
       state.transfer.target === state.active && state.transfer.campus === state.journey.origin) {
     recordEmailResearch({ topic: 'admissions', codes: [], schools: [] });
@@ -6434,7 +6549,8 @@ document.addEventListener('click', event => {
   }
   const button = event.target.closest('button, a[data-tab], a[data-open-tab]');
   if (!button || event.defaultPrevented) return;
-  if (button.matches('a') && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+  if (button.matches('a') && (button.target && button.target !== '_self' ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
   if (button.dataset.confirmCourse) {
     const data = current();
     const course = pendingCourse(data, button.dataset.confirmCourse);
@@ -6452,13 +6568,14 @@ document.addEventListener('click', event => {
     openEmailDraft({ key: code ? 'course:' + code : 'plan', code });
     return;
   }
-  if (tab) {
+  if (NAV_LINKS.has(tab)) {
     event.preventDefault();
     openTab(tab);
   }
   if (button.hasAttribute('data-commercial')) {
     state.plans.pilot.milestone = 'commercial';
     saveState();
+    if (activeTab === 'finance') renderFinance();
     openTab('finance');
   }
   if (button.hasAttribute('data-request-quote')) {
@@ -7004,7 +7121,7 @@ function renderEmail(rebuild = false) {
   const previousContext = emailContexts.get(route);
   const context = previousContext?.thread === thread ? previousContext : undefined;
   const selected = context?.code || quote ? [] : data.stats.selected.map(course => course.code).sort();
-  const key = JSON.stringify([route, quote ? 'quote' : context?.key ?? 'plan', quote ? null : thread, selected, hubProfiles.language]);
+  const key = JSON.stringify([route, quote ? 'quote' : context?.key ?? 'plan', quote ? null : thread, selected]);
   if (key !== emailDraftKey || rebuild) cancelEmailRequest();
 
   const saved = emailDrafts.get(key);
@@ -7020,13 +7137,13 @@ function renderEmail(rebuild = false) {
   if (key !== emailDraftKey || rebuild || !saved?.edited) {
     const editable = !rebuild && saved?.edited ? saved
       : !rebuild && saved?.polished && saved.base === draft.body ? saved
-        : { prompt: raw, subject: draft.subject, body: draft.body, base: draft.body, draft, edited: false };
+        : { prompt: raw, pendingPrompt: rebuild ? raw : saved?.pendingPrompt ?? raw, subject: draft.subject, body: draft.body, base: draft.body, draft, edited: false };
     emailDrafts.set(key, editable);
     byId('email-subject').value = editable.subject;
     byId('email-body').value = editable.body;
   }
   if (key !== emailDraftKey || rebuild) {
-    byId('email-prompt').value = raw;
+    byId('email-prompt').value = rebuild ? raw : saved?.pendingPrompt ?? raw;
     byId('email-feedback').textContent = '';
   }
   emailDraftKey = key;
@@ -7133,6 +7250,10 @@ async function copyEmail() {
 
 byId('email-purpose').addEventListener('change', () => renderEmail());
 byId('refresh-email').addEventListener('click', rebuildEmail);
+byId('email-prompt').addEventListener('input', event => {
+  const saved = emailDrafts.get(emailDraftKey);
+  if (saved) saved.pendingPrompt = event.target.value;
+});
 byId('email-prompt').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.isComposing) {
     event.preventDefault();
@@ -7263,8 +7384,9 @@ const SAMPLE_TITLES = {
 const SAMPLE_VIEWS = { transfer: 'plan', 'first-year': 'first-year', 'part-time': 'finance' };
 const NAV_LINKS = new Map([...document.querySelectorAll('.workspace-nav [data-tab]')].map(link => [link.dataset.tab, link]));
 const ROUTE_TABS = new Map([...NAV_LINKS].map(([tab, link]) => [link.getAttribute('href'), tab]));
+const router = CreditPathRouter.create(window, ROUTE_TABS, SAMPLE_VIEWS[SAMPLE_PLAN] ?? 'overview', showTab);
 const NEXT_STEPS = {
-  overview: 'first-year', 'first-year': 'transfer', transfer: 'aid', aid: 'plan', plan: 'finance', finance: 'email',
+  overview: 'first-year', 'first-year': 'transfer', transfer: 'plan', aid: 'scholarships', plan: 'finance', finance: 'aid',
   scholarships: 'deadlines', loans: 'finance', appeals: 'deadlines', advisor: 'email', resources: 'first-year',
   deadlines: 'email',
 };
@@ -7389,6 +7511,7 @@ function selectPlan(target, origin, kind, startProgram = null) {
   planConfirmationCode = '';
   byId('email-purpose').value = 'transfer';
   saveState();
+  if (activeTab === 'plan') activateTab('plan');
   openTab('plan');
 }
 
@@ -7439,7 +7562,9 @@ function renderTransferReview() {
   const saved = state.transfer.records[state.transfer.campus] ?? [];
   byId('course-review').hidden = rows.length === 0 && saved.length === 0;
   byId('jump-course-review').hidden = byId('course-review').hidden;
-  byId('review-count').textContent = rows.length + (rows.length === 1 ? ' course' : ' courses');
+  const plural = new Intl.PluralRules(uiLocale());
+  const count = new Intl.NumberFormat(uiLocale());
+  byId('review-count').textContent = uiText(plural.select(rows.length) === 'one' ? '{0} course' : '{0} courses', [count.format(rows.length)]);
   const counts = new Map();
   for (const row of rows) {
     const code = courseCode(row.code);
@@ -7848,9 +7973,15 @@ function showMessages(messages) {
     if (message.type === 'user' || message.mode === 'connected' || message.courseSections || index === 0) {
       paragraph.dataset.originalContent = '';
     }
+    paragraph.dir = 'auto';
     paragraph.textContent = message.courseSections
       ? message.courseSections.map(parts => parts.map(localizeUiProse).join('')).join('\n\n')
       : message.text;
+    if (message.showLanguageLimit && ['guide', 'fallback'].includes(message.mode)) {
+      const note = document.createElement('p');
+      note.textContent = uiText('The built-in guide has limited answers in this language. You can use the tool links or ask with connected AI if available.');
+      box.append(note);
+    }
     box.append(paragraph);
     if (message.rateLimited) {
       const limit = document.createElement('p');
@@ -8482,7 +8613,7 @@ function refreshPlannerInputs() {
 setupCunyLookup();
 refreshPlannerInputs();
 startHub();
-renderWorkspace(tabFromLocation());
+renderWorkspace(router.start());
 </script>
 </body>
 </html>

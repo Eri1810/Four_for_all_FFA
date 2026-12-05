@@ -4,6 +4,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
 const assetPaths = {
+  '/workspace/locale.js': 'workspace/locale.js',
+  '/workspace/copy.js': 'workspace/copy.js',
+  '/workspace/discovery.js': 'workspace/discovery.js',
+  '/workspace/router.js': 'workspace/router.js',
   '/transcript/parser.js': 'transcript/parser.js',
   '/assets/course-ocr.js': 'course-ocr.js',
   '/assets/course-pdf.js': 'course-pdf.js',
@@ -28,6 +32,7 @@ const embeddedAssets = [
   'const CAMPUS_PHOTO = Uint8Array.from(atob(' + JSON.stringify(photo.toString('base64')) + '), byte => byte.charCodeAt(0));',
   'const STATIC_ASSETS = ' + JSON.stringify(Object.fromEntries(
     Object.keys(assetPaths).map((path, index) => [path, assets[index]]))) + ';',
+  assets[Object.keys(assetPaths).indexOf('/workspace/locale.js')],
   ...['knowledge', 'privacy', 'email'].map(name => assets[Object.keys(assetPaths).indexOf('/advisor/' + name + '.js')]),
   'const ADVISOR_DIRECTORY = CreditPathKnowledge.makeDirectory(JSON.parse(STATIC_ASSETS["/advisor/institutions.json"]));',
 ];

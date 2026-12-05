@@ -28,7 +28,8 @@ test('build serves the advisor, directory and course readers and all inline scri
     if (!/\btype=/.test(attributes)) new Script(code);
   }
   for (const path of ['/advisor/navigation.js', '/advisor/privacy.js', '/advisor/knowledge.js',
-    '/advisor/institutions.json', '/course-pdf.js', '/course-ocr.js', '/campus-library.webp']) {
+    '/advisor/institutions.json', '/course-pdf.js', '/course-ocr.js', '/campus-library.webp',
+    '/workspace/locale.js', '/workspace/copy.js', '/workspace/router.js', '/workspace/discovery.js']) {
     assert.equal((await worker.fetch(new Request(origin + path))).status, 200);
   }
 });
@@ -161,4 +162,29 @@ test('email requests share consent and quota and send only reviewed wording to t
     { type: 'output_text', text: 'Could you send this to <script>@invalid.example?' },
   ] }] }));
   assert.equal((await worker.fetch(post(email), env)).status, 502);
+});
+
+test('Arabic and German select validated provider languages and localized email topics', async t => {
+  const env = { OPENAI_API_KEY: 'sk-example-key-for-mock-tests-only',
+    DB: { prepare: () => ({ bind: () => ({ first: async () => ({ request_count: 1 }) }) }) } };
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const body = JSON.parse(init.body);
+    requests.push(body);
+    return Response.json({ status: 'completed', output: [{ type: 'message', content: [
+      { type: 'output_text', text: JSON.parse(body.input).question },
+    ] }] });
+  });
+  for (const [locale, name, question] of [
+    ['ar', 'Arabic', /الساعات.*الدرجة|المقررات.*الدرجة/u],
+    ['de', 'German', /Kurse.*Abschluss/u],
+  ]) {
+    const response = await worker.fetch(post({ task: 'email', topic: 'credit', language: locale }), env);
+    assert.equal(response.status, 200, locale);
+    assert.match(requests.at(-1).instructions, new RegExp('in ' + name));
+    assert.match((await response.json()).reply, question);
+  }
+  assert.equal((await worker.fetch(post({ question: 'What is FAFSA?', language: '__proto__' }), env)).status, 200);
+  assert.match(requests.at(-1).instructions, /Answer in English/);
 });

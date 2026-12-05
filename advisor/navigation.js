@@ -87,7 +87,10 @@ globalThis.CreditPathNavigation = (() => {
     return true;
   }
 
-  const select = (en, es) => ({ name, language }) => (language === 'es' ? es : en).replace('{control}', '“' + name + '”');
+  const select = (en, es) => ({ name, language, translate }) => {
+    if (language !== 'en' && language !== 'es' && translate) return translate('Open {0}.', [name]);
+    return (language === 'es' ? es : en).replace('{control}', '“' + name + '”');
+  };
   const definitions = [
     ['profiles', '#profile-button', null, /\b(switch|manage|open|see)\b.{0,25}\bprofiles?\b|cambiar.*perfil/iu, 'Open {control} to choose a saved profile.', 'Abre {control} para elegir un perfil guardado.', { dialogOpener: true, dialog: 'profiles' }],
     ['profile-create', '#profile-create-form button[type="submit"]', null, /\b(reset|restart|start over|wipe|delete)\b.{0,30}\b(plan|data)\b|\b(new|another|separate|reset)\b.{0,12}\b(profile|plan)\b|\b(create|add)\b.{0,25}\bprofiles?\b|reiniciar.*plan|crear.*perfil/iu,

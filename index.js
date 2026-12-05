@@ -11,14 +11,7 @@ const PROVIDER_ERROR_CODES = new Set([
   'missing_required_parameter', 'unsupported_country_region_territory', 'server_error',
 ]);
 const PROVIDER_PARAMETERS = new Set(['model', 'reasoning.effort', 'max_output_tokens', 'store', 'input']);
-const LANGUAGES = {
-  en: 'English',
-  es: 'Spanish',
-  fr: 'French',
-  zh: 'Simplified Chinese',
-  vi: 'Vietnamese',
-  my: 'Burmese',
-};
+const LANGUAGES = CreditPathLocale.languages;
 const INSTRUCTIONS = [
   'You are CreditPath Academic Advisor, a higher education advisor focused on New York.',
   'Answer the actual question first. Be concise and give a practical next step. Ask for one missing item only if essential.',
@@ -228,11 +221,11 @@ export default {
     }
     const asset = pathname === '/course-ocr.js' || pathname === '/course-pdf.js' ? '/assets' + pathname : pathname;
     if (Object.hasOwn(STATIC_ASSETS, asset)) {
-    if (asset.startsWith('/transcript/samples/')) {
-      const types = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
-      return pageAsset(request, Uint8Array.from(atob(STATIC_ASSETS[asset]), char => char.charCodeAt(0)),
-        types[asset.split('.').at(-1)], 'no-cache');
-    }
+      if (asset.startsWith('/transcript/samples/')) {
+        const types = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+        return pageAsset(request, Uint8Array.from(atob(STATIC_ASSETS[asset]), char => char.charCodeAt(0)),
+          types[asset.split('.').at(-1)], 'no-cache');
+      }
       const type = asset.endsWith('.json') ? 'application/json' : 'text/javascript';
       return pageAsset(request, STATIC_ASSETS[asset], type + '; charset=utf-8', 'no-cache');
     }
