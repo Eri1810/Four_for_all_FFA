@@ -2,7 +2,10 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
 const assetFiles = [
-  'course-ocr.js', 'course-pdf.js', 'workspace/router.js', 'workspace/copy.js',
+  'course-ocr.js', 'course-pdf.js',
+  'ap-school-directory.js', 'ap-credit-policies.js', 'ap-credit-checker.js',
+  'cuny-major-directory.js', 'cuny-major-requirements.js', 'major-requirements.js',
+  'workspace/router.js', 'workspace/copy.js',
   'workspace/discovery.js', 'advisor/navigation.js', 'advisor/privacy.js',
   'advisor/knowledge.js', 'advisor/email.js', 'advisor/institutions.json', 'transcript/parser.js',
   ...(await readdir(new URL('transcript/samples/', root))).map(file => 'transcript/samples/' + file),

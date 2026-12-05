@@ -19,8 +19,11 @@ let stage;
 before(async () => {
   stage = await mkdtemp(join(tmpdir(), 'creditpath-credentials-'));
   await Promise.all([
-    ...['build.mjs', 'index.html', 'index.js', 'campus-library.webp', 'course-ocr.js', 'course-pdf.js']
-      .map(name => copyFile(join(root, name), join(stage, name))),
+    ...[
+      'build.mjs', 'index.html', 'index.js', 'campus-library.webp', 'course-ocr.js', 'course-pdf.js',
+      'ap-school-directory.js', 'ap-credit-policies.js', 'ap-credit-checker.js',
+      'cuny-major-directory.js', 'cuny-major-requirements.js', 'major-requirements.js',
+    ].map(name => copyFile(join(root, name), join(stage, name))),
     ...['advisor', 'transcript', 'workspace'].map(name => cp(join(root, name), join(stage, name), { recursive: true })),
   ]);
   await promisify(execFile)(process.execPath, [join(stage, 'build.mjs')]);

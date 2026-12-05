@@ -1218,6 +1218,68 @@ html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-cou
   unicode-bidi: isolate;
 }
 
+.workspace-tabs { gap: 8px; justify-content: flex-start; margin-bottom: 17px; }
+.workspace-tabs a {
+  display: grid; place-items: center; padding-inline: 14px; border-radius: 8px 8px 0 0;
+  line-height: 1.35; text-align: center; text-decoration: none; overflow-wrap: anywhere;
+}
+.workspace-tabs a:hover { background: #eef7f1; }
+.workspace-tabs a[aria-selected="true"] { border-bottom-color: var(--blue); background: #e2f0e6; color: var(--blue-hover); font-weight: 700; }
+.major-lookup { max-width: 860px; }
+.major-lookup .fields-grid { margin-bottom: 10px; }
+.major-result { display: grid; gap: 14px; margin-block: 14px; overflow-wrap: anywhere; }
+.major-result section + section { border-block-start: 1px solid var(--line); padding-block-start: 12px; }
+.major-result h4 { margin: 0 0 5px; font-size: 1.05rem; }
+.major-result h5 { margin: 0; font-size: .96rem; }
+.major-result ul { padding-inline-start: 20px; margin-block: 7px; }
+.major-result .actions { font-size: .875rem; }
+.major-result details { margin-block-start: 8px; }
+.major-result summary { min-height: 38px; padding-block: 7px; }
+.major-group + .major-group, .major-result h5 + p.help { margin-block-start: 7px; }
+.major-group .major-group { border-inline-start: 1px solid var(--line); padding-inline-start: 12px; margin-block-start: 7px; }
+.major-result .major-courses { padding-inline-start: 0; list-style: none; }
+.major-courses li { border-block-end: 1px solid var(--line); padding-block: 7px; }
+.major-courses li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+.major-courses .major-course-note { grid-column: 1 / -1; }
+.major-discrepancy { background: var(--amber-bg); padding: 12px; border-radius: 8px; }
+.major-unverified { margin-block-start: 4px; }
+.plan-lookup-link { margin-block-end: 10px; display: inline-block; }
+.ap-checker { max-width: 760px; }
+.ap-result bdi { overflow-wrap: anywhere; }
+.ap-checker .fields-grid { grid-template-columns: minmax(0, 2fr) minmax(80px, 1fr); margin-top: 14px; }
+.ap-modes .choice-group { max-width: 100%; flex-wrap: wrap; }
+.ap-modes { margin-bottom: 14px; }
+.ap-picker { position: relative; min-width: 0; }
+.ap-picker input { display: block; width: 100%; margin-top: 5px; }
+.ap-options { position: absolute; z-index: 3; top: 100%; inset-inline: 0; max-height: min(280px, 45vh); overflow: auto; margin: 4px 0 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 9px 24px #06143320; }
+.ap-option { padding: 8px 10px; border-radius: 5px; cursor: pointer; }
+.ap-option:hover, .ap-option[aria-selected="true"] { background: #e2f0e6; color: var(--blue-hover); }
+.ap-option strong, .ap-option small { display: block; }
+.ap-picker .help { margin-top: 5px; }
+.ap-checker button[type="submit"] { margin-top: 16px; }
+.ap-result, .ap-sources { margin-top: 14px; }
+.ap-result[data-outcome="unverified"] { border-color: #e7c48d; background: var(--amber-bg); }
+.ap-result[data-outcome="comparison"] { padding: 0; border: 0; background: transparent; }
+.ap-comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 12px; margin-top: 12px; }
+.ap-comparison-card { display: flex; flex-direction: column; gap: 8px; padding: 15px; }
+.ap-comparison-card h4 { margin: 0; font-size: 1rem; }
+.ap-comparison-card .actions { margin-top: auto; }
+.ap-comparison-card .ap-details { margin: 0; }
+.ap-result > .ap-details { margin-top: 7px; }
+.ap-details dt { font-weight: 680; }
+.ap-details dd { margin: 0 0 6px; }
+.ap-result .actions { font-size: .875rem; }
+.ap-sources a { margin-inline-end: 12px; display: inline-block; }
+
+@media (max-width: 560px) {
+  .workspace-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .major-lookup .fields-grid { grid-template-columns: 1fr; }
+  .ap-checker .fields-grid { grid-template-columns: 1fr; }
+  .ap-checker button[type="submit"] { width: 100%; }
+}
+.credit-tool > .section-header { margin-block-start: 4px; }
+:root[dir="rtl"] :is(.workspace-tabs, .credit-tool) { direction: rtl; text-align: start; }
+:root[dir="rtl"] .credit-tool :is(h2, h3, h4) { letter-spacing: normal; }
 </style>
 <script src="workspace/router.js"></script>
 <script src="workspace/copy.js"></script>
@@ -1391,127 +1453,213 @@ html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-cou
             </div>
           </section>
 
-          <section id="first-year-panel" hidden>
+        <section id="first-year-panel" aria-labelledby="first-year-heading" hidden>
           <div class="section-header">
             <div>
-              <h1 data-i18n="stepFirstYear">Start college</h1>
+              <h1 id="first-year-heading" data-i18n="stepFirstYear">Start college</h1>
               <p class="muted">Choose a college and major to build your plan.</p>
             </div>
           </div>
-          <div class="content-grid">
-            <form class="panel setup-panel" id="first-year-form">
-              <fieldset class="choice-fieldset">
-                <legend>What do you want to choose first?</legend>
-                <div class="choice-group">
-                  <label><input type="radio" name="first-priority" value="school" checked><span>School</span></label>
-                  <label><input type="radio" name="first-priority" value="major"><span>Major</span></label>
-                </div>
-              </fieldset>
-              <div class="fields-grid" id="first-year-fields"></div>
-              <button class="button primary" type="submit" data-i18n="buildPlan">Build my semester plan</button>
-            </form>
-            <aside class="panel plan-summary route-aside">
-              <h3>Your route</h3>
-              <div id="first-year-route"></div>
-
-            </aside>
+          <div class="tabs workspace-tabs" id="first-year-tabs" data-page="first-year" role="tablist" aria-labelledby="first-year-heading">
+            <a id="first-year-plan-tab" href="#/start-college" data-open-tab="first-year" role="tab" aria-controls="first-year-planner" aria-selected="true">Plan your first year</a>
+            <a id="major-requirements-tab" href="#/start-college/major-requirements" data-open-tab="major-requirements" role="tab" aria-controls="major-requirements-panel" aria-selected="false" tabindex="-1">CUNY Major Requirements</a>
           </div>
+          <section id="first-year-planner" role="tabpanel" aria-labelledby="first-year-plan-tab" tabindex="0">
+            <div class="content-grid">
+              <form class="panel setup-panel" id="first-year-form">
+                <fieldset class="choice-fieldset">
+                  <legend>What do you want to choose first?</legend>
+                  <div class="choice-group">
+                    <label><input type="radio" name="first-priority" value="school" checked><span>School</span></label>
+                    <label><input type="radio" name="first-priority" value="major"><span>Major</span></label>
+                  </div>
+                </fieldset>
+                <div class="fields-grid" id="first-year-fields"></div>
+                <button class="button primary" type="submit" data-i18n="buildPlan">Build my semester plan</button>
+              </form>
+              <aside class="panel plan-summary route-aside">
+                <h3>Your route</h3>
+                <div id="first-year-route"></div>
+                <a class="text-button" href="#/transfer-credits/ap-credit-checker" data-open-tab="ap-credit">AP Credit Checker</a>
+
+              </aside>
+            </div>
+          </section>
+          <section class="credit-tool" id="major-requirements-panel" role="tabpanel" aria-labelledby="major-requirements-tab" tabindex="0" hidden>
+            <div class="section-header">
+              <div>
+                <h2>CUNY Major Requirements</h2>
+                <p class="muted">Choose a CUNY college and undergraduate major to see its catalog and available requirements.</p>
+              </div>
+            </div>
+            <div class="major-lookup">
+              <div class="panel hub-pad">
+                <div class="fields-grid">
+                  <label class="field" for="major-college">CUNY college
+                    <select id="major-college"><option value="">Choose a college</option></select>
+                  </label>
+                  <label class="field" for="major-search">Search undergraduate majors
+                    <input id="major-search" type="search" autocomplete="off" dir="auto" disabled>
+                  </label>
+                </div>
+                <label class="field" for="major-program">Undergraduate major
+                  <select id="major-program" aria-describedby="major-search-status" disabled><option value="">Choose a major</option></select>
+                </label>
+                <p class="help" id="major-search-status" role="status"></p>
+              </div>
+              <article class="panel hub-pad major-result" id="major-result" aria-labelledby="major-result-title" aria-live="polite" hidden></article>
+            </div>
+          </section>
         </section>
 
-        <section id="transfer-panel" hidden>
+        <section id="transfer-panel" aria-labelledby="transfer-heading" hidden>
           <div class="section-header">
-            <div>
-              <h2>Bring your college credits</h2>
-              <p class="muted">Add the classes you’ve taken and see how they could fit at your next college.</p>
-            </div>
+            <h1 id="transfer-heading" data-i18n="transfer">Transfer credits</h1>
           </div>
-          <div class="content-grid transfer-grid">
-            <div class="transfer-entry">
-              <section class="panel setup-panel" aria-labelledby="add-courses-title">
-                <h3 id="add-courses-title">Add your courses</h3>
-                <label class="field campus-field">Current college
-                  <select id="current-college"></select>
+          <div class="tabs transfer-tabs workspace-tabs" id="transfer-tabs" data-page="transfer" role="tablist" aria-labelledby="transfer-heading">
+            <a id="transfer-college-tab" href="#/transfer-credits" data-open-tab="transfer" role="tab" aria-controls="college-transfer-panel" aria-selected="true">College Transfer Credits</a>
+            <a id="transfer-ap-tab" href="#/transfer-credits/ap-credit-checker" data-open-tab="ap-credit" role="tab" aria-controls="ap-credit-panel" aria-selected="false" tabindex="-1">AP Credit Checker</a>
+          </div>
+
+          <section id="college-transfer-panel" role="tabpanel" aria-labelledby="transfer-college-tab" tabindex="0">
+            <div class="section-header">
+              <div>
+                <h2>Bring your college credits</h2>
+                <p class="muted">Add the classes you’ve taken and see how they could fit at your next college.</p>
+              </div>
+            </div>
+            <div class="content-grid transfer-grid">
+              <div class="transfer-entry">
+                <section class="panel setup-panel" aria-labelledby="add-courses-title">
+                  <h3 id="add-courses-title">Add your courses</h3>
+                  <label class="field campus-field">Current college
+                    <select id="current-college"></select>
+                  </label>
+                  <div class="upload-zone" id="upload-zone">
+                    <span class="upload-icon" aria-hidden="true"></span>
+                    <div class="upload-text">
+                      <strong>Upload screenshots or a PDF</strong>
+                      <p class="help">Course list, degree audit, or transcript · JPG, PNG, WebP, PDF</p>
+                    </div>
+                    <input id="course-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,application/pdf,.pdf" multiple hidden>
+                    <button class="button secondary" type="button" id="pick-course-files">Choose files</button>
+                  </div>
+                  <div class="actions import-actions">
+                    <label class="field">Sample transcript
+                  <select id="transcript-sample">
+                    <option value="">BMCC screenshot</option>
+                    <option value="text-transcript.pdf">Text PDF transcript</option>
+                    <option value="scanned-transcript.pdf">Scanned PDF transcript</option>
+                    <option value="mixed-transcript.pdf">Mixed PDF transcript</option>
+                    <option value="degree-audit.pdf">Degree audit PDF</option>
+                    <option value="portal.png">Portal screenshot</option>
+                    <option value="overlap.jpg">Overlapping JPEG rows</option>
+                    <option value="overlap.webp">Overlapping WebP rows</option>
+                  </select>
                 </label>
-                <div class="upload-zone" id="upload-zone">
-                  <span class="upload-icon" aria-hidden="true"></span>
-                  <div class="upload-text">
-                    <strong>Upload screenshots or a PDF</strong>
-                    <p class="help">Course list, degree audit, or transcript · JPG, PNG, WebP, PDF</p>
+                <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
+                    <button type="button" class="text-button" id="manual-course">Add a course manually</button>
+                    <button type="button" class="text-button" id="jump-course-review" aria-controls="course-review" hidden>Review courses</button>
                   </div>
-                  <input id="course-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,application/pdf,.pdf" multiple hidden>
-                  <button class="button secondary" type="button" id="pick-course-files">Choose files</button>
-                </div>
-                <div class="actions import-actions">
-                  <label class="field">Sample transcript
-                <select id="transcript-sample">
-                  <option value="">BMCC screenshot</option>
-                  <option value="text-transcript.pdf">Text PDF transcript</option>
-                  <option value="scanned-transcript.pdf">Scanned PDF transcript</option>
-                  <option value="mixed-transcript.pdf">Mixed PDF transcript</option>
-                  <option value="degree-audit.pdf">Degree audit PDF</option>
-                  <option value="portal.png">Portal screenshot</option>
-                  <option value="overlap.jpg">Overlapping JPEG rows</option>
-                  <option value="overlap.webp">Overlapping WebP rows</option>
-                </select>
-              </label>
-              <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
-                  <button type="button" class="text-button" id="manual-course">Add a course manually</button>
-                  <button type="button" class="text-button" id="jump-course-review" aria-controls="course-review" hidden>Review courses</button>
-                </div>
-                <p class="help">Your browser reads the file. Check your courses below and save them before building your plan.</p>
-                <p class="form-feedback" id="import-feedback" role="status" aria-live="polite"></p>
-              </section>
-              <section class="panel setup-panel" id="course-review" aria-labelledby="course-review-title" hidden>
-                <div class="compact-heading">
-                  <h3 id="course-review-title" tabindex="-1">Review your courses</h3>
-                  <span class="status neutral" id="review-count"></span>
-                </div>
-                <p class="help">Check the codes, credits, status, and grades. Some transfer rules depend on the grade.</p>
-                <form id="review-form">
-                  <div class="review-field-headings" aria-hidden="true"><span>Code</span><span>Course title</span><span>Credits</span><span>Status</span><span>Grade</span></div>
-                  <div id="review-rows" class="review-rows"></div>
-                  <div class="actions">
-                    <button class="button secondary" type="submit" id="save-courses">Save reviewed courses</button>
-                    <button class="button secondary" type="button" id="add-review-row">Add another course</button>
+                  <p class="help">Your browser reads the file. Check your courses below and save them before building your plan.</p>
+                  <p class="form-feedback" id="import-feedback" role="status" aria-live="polite"></p>
+                </section>
+                <section class="panel setup-panel" id="course-review" aria-labelledby="course-review-title" hidden>
+                  <div class="compact-heading">
+                    <h3 id="course-review-title" tabindex="-1">Review your courses</h3>
+                    <span class="status neutral" id="review-count"></span>
                   </div>
-                </form>
-              </section>
+                  <p class="help">Check the codes, credits, status, and grades. Some transfer rules depend on the grade.</p>
+                  <form id="review-form">
+                    <div class="review-field-headings" aria-hidden="true"><span>Code</span><span>Course title</span><span>Credits</span><span>Status</span><span>Grade</span></div>
+                    <div id="review-rows" class="review-rows"></div>
+                    <div class="actions">
+                      <button class="button secondary" type="submit" id="save-courses">Save reviewed courses</button>
+                      <button class="button secondary" type="button" id="add-review-row">Add another course</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+              <form class="panel setup-panel destination-panel" id="transfer-destination">
+                <h3>Transfer destination</h3>
+                <p class="help" id="transfer-review-summary"></p>
+                <fieldset class="choice-fieldset">
+                  <legend>What do you want to choose first?</legend>
+                  <div class="choice-group">
+                    <label><input type="radio" name="transfer-priority" value="school" checked><span>School</span></label>
+                    <label><input type="radio" name="transfer-priority" value="major"><span>Major</span></label>
+                  </div>
+                </fieldset>
+                <label class="field" id="transfer-family-field" hidden>Field of study (filters colleges) <select id="transfer-family"></select></label>
+                <label class="field" id="transfer-associate-field" hidden>Associate degree to complete first (optional)
+                  <select id="transfer-associate"></select>
+                </label>
+                <label class="field">Target college <select id="transfer-school"></select></label>
+                <label class="field">Target major <select id="transfer-major" required></select></label>
+                <button class="button primary" type="submit">Build transfer plan</button>
+                <p class="form-feedback" id="destination-feedback" role="status" aria-live="polite"></p>
+                <p class="help" id="destination-coverage"></p>
+                <a class="text-button" href="#/start-college/major-requirements" data-open-tab="major-requirements">CUNY Major Requirements</a>
+                <p class="form-feedback" id="destination-agreement" data-kind="warning" role="status" hidden></p>
+              </form>
             </div>
-            <form class="panel setup-panel destination-panel" id="transfer-destination">
-              <h3>Transfer destination</h3>
-              <p class="help" id="transfer-review-summary"></p>
-              <fieldset class="choice-fieldset">
-                <legend>What do you want to choose first?</legend>
-                <div class="choice-group">
-                  <label><input type="radio" name="transfer-priority" value="school" checked><span>School</span></label>
-                  <label><input type="radio" name="transfer-priority" value="major"><span>Major</span></label>
+            <details class="panel cuny-lookup" id="cuny-lookup">
+              <summary>Browse published BMCC transfer rules</summary>
+              <div class="fields-grid">
+                <label class="field">BMCC course <select id="cuny-lookup-course"></select></label>
+                <label class="field">Receiving college <select id="cuny-lookup-campus"></select></label>
+              </div>
+              <p class="help" id="cuny-rule-count" role="status"></p>
+              <div class="lookup-results" id="cuny-rule-list" aria-label="CUNY rule results"></div>
+              <div class="actions rule-pagination" id="cuny-rule-pages" hidden>
+                <button class="button secondary" type="button" data-rule-page="-1">Previous</button>
+                <button class="button secondary" type="button" data-rule-page="1">Next</button>
+              </div>
+            </details>
+          </section>
+
+          <section class="credit-tool" id="ap-credit-panel" role="tabpanel" aria-labelledby="transfer-ap-tab" tabindex="0" hidden>
+            <div class="section-header">
+              <div>
+                <h2 id="ap-credit-heading">AP Credit Checker</h2>
+                <p class="muted">See how a NYC college may count your AP score.</p>
+              </div>
+            </div>
+            <div class="ap-checker">
+              <form class="panel setup-panel" id="ap-credit-form">
+                <fieldset class="choice-fieldset ap-modes" id="ap-modes">
+                  <legend class="sr-only">AP credit lookup</legend>
+                  <div class="choice-group">
+                    <label><input type="radio" name="ap-mode" value="college" checked><span>Check one college</span></label>
+                    <label><input type="radio" name="ap-mode" value="compare" id="ap-compare-mode"><span>Compare NYC Colleges</span></label>
+                  </div>
+                </fieldset>
+                <div class="ap-picker" id="ap-school-picker">
+                  <label class="field" for="ap-school">College or University</label>
+                  <input id="ap-school" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ap-school-options" aria-describedby="ap-school-help" autocomplete="off" spellcheck="false" dir="auto" placeholder="Search by school, campus, or borough" required>
+                  <ul class="ap-options" id="ap-school-options" role="listbox" aria-label="NYC colleges and campuses" hidden></ul>
+                  <p class="help" id="ap-school-help"></p>
+                  <p class="help" id="ap-school-empty" hidden>No matching NYC colleges or campuses.</p>
+                  <span class="sr-only" id="ap-school-status" role="status"></span>
                 </div>
-              </fieldset>
-              <label class="field" id="transfer-family-field" hidden>Field of study (filters colleges) <select id="transfer-family"></select></label>
-              <label class="field" id="transfer-associate-field" hidden>Associate degree to complete first (optional)
-                <select id="transfer-associate"></select>
-              </label>
-              <label class="field">Target college <select id="transfer-school"></select></label>
-              <label class="field">Target major <select id="transfer-major" required></select></label>
-              <button class="button primary" type="submit">Build transfer plan</button>
-              <p class="form-feedback" id="destination-feedback" role="status" aria-live="polite"></p>
-              <p class="help" id="destination-coverage"></p>
-              <p class="form-feedback" id="destination-agreement" data-kind="warning" role="status" hidden></p>
-            </form>
-          </div>
-          <details class="panel cuny-lookup" id="cuny-lookup">
-            <summary>Browse published BMCC transfer rules</summary>
-            <div class="fields-grid">
-              <label class="field">BMCC course <select id="cuny-lookup-course"></select></label>
-              <label class="field">Receiving college <select id="cuny-lookup-campus"></select></label>
+                <p class="help" id="ap-compare-coverage" hidden>This comparison covers colleges with verified rules for the selected AP exam.</p>
+                <div class="fields-grid">
+                  <label class="field" for="ap-exam">AP Exam
+                    <select id="ap-exam" required><option value="">Choose an AP exam</option></select>
+                  </label>
+                  <label class="field" for="ap-score">AP Score (1–5)
+                    <select id="ap-score" required>
+                      <option value="">Choose a score</option>
+                      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="button primary" id="ap-submit" type="submit">Check AP Credit</button>
+              </form>
+              <div class="panel ap-result" id="ap-credit-result" role="region" aria-labelledby="ap-result-heading" tabindex="-1" hidden></div>
+              <p class="help ap-sources" id="ap-directory-sources"></p>
             </div>
-            <p class="help" id="cuny-rule-count" role="status"></p>
-            <div class="lookup-results" id="cuny-rule-list" aria-label="CUNY rule results"></div>
-            <div class="actions rule-pagination" id="cuny-rule-pages" hidden>
-              <button class="button secondary" type="button" data-rule-page="-1">Previous</button>
-              <button class="button secondary" type="button" data-rule-page="1">Next</button>
-            </div>
-          </details>
+          </section>
         </section>
 
         <section id="plan-panel" hidden>
@@ -1551,6 +1699,7 @@ html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-cou
           </section>
           <p class="help" id="timeline-description"></p>
           <div id="semester-timeline" class="semester-timeline"></div>
+          <a class="text-button plan-lookup-link" href="#/start-college/major-requirements" data-open-tab="major-requirements">CUNY Major Requirements</a>
           <details id="program-checklist" class="panel program-checklist" hidden>
             <summary>Program requirements</summary>
             <div id="program-checklist-body"></div>
@@ -5029,6 +5178,270 @@ const UI_ROWS = [
   ["Precalculus, calculus or calculus placement", "Precálculo, cálculo o asignación a cálculo", "Précalcul, calcul ou classement en calcul", "预备微积分、微积分或微积分分级认定", "Tiền giải tích, giải tích hoặc xếp lớp giải tích", "Precalculus၊ Calculus သို့မဟုတ် Calculus အတန်းသတ်မှတ်မှု"],
   ["BMCC Business Administration to Baruch Finance degree map", "Mapa de Business Administration en BMCC a Finance en Baruch", "Carte du parcours Business Administration à BMCC vers Finance à Baruch", "BMCC 商业管理转入 Baruch 金融专业的课程地图", "Sơ đồ từ Business Administration tại BMCC đến Finance tại Baruch", "BMCC Business Administration မှ Baruch Finance သို့ ဘွဲ့လမ်းပြ"],
   ["Published transfer rule snapshot", "Datos de reglas de transferencia publicadas", "Instantané des règles de transfert publiées", "已公布转学分规则快照", "Dữ liệu quy tắc chuyển tín chỉ đã công bố", "ထုတ်ပြန်ထားသော လွှဲပြောင်းစည်းမျဉ်း မှတ်တမ်း"],
+
+// AP credit and CUNY major lookup.
+  ["Separate Macaulay Honors College requirements","Requisitos adicionales de Macaulay Honors College","Exigences supplémentaires de Macaulay Honors College","Macaulay Honors College 单独要求","Yêu cầu riêng của Macaulay Honors College","Macaulay Honors College ၏ သီးခြားသတ်မှတ်ချက်များ","المتطلبات الإضافية لكلية Macaulay Honors College"],
+  ["Macaulay honors graduation requirements","Requisitos de graduación con honores de Macaulay","Conditions d’obtention du diplôme avec distinction de Macaulay","Macaulay 荣誉毕业要求","Yêu cầu tốt nghiệp danh dự của Macaulay","Macaulay ဂုဏ်ထူးဘွဲ့အတွက် လိုအပ်ချက်များ","متطلبات التخرج بمرتبة الشرف في Macaulay"],
+  ["Macaulay admissions requirements","Requisitos de admisión de Macaulay","Conditions d’admission de Macaulay","Macaulay 入学要求","Yêu cầu tuyển sinh của Macaulay","Macaulay ဝင်ခွင့်သတ်မှတ်ချက်များ","شروط القبول في Macaulay"],
+  ["The Macaulay listing can refer to more than one CCNY plan. Confirm which home-campus plan applies before using its degree requirements.","La lista de Macaulay puede referirse a varios planes de CCNY. Confirma qué plan te corresponde con tu campus.","La liste de Macaulay peut désigner plusieurs parcours de CCNY. Confirme ton parcours avec ton établissement de rattachement.","Macaulay 的条目可能对应多个 CCNY 培养方案。请与所属校区确认适用的方案。","Mục trong danh sách Macaulay có thể ứng với nhiều chương trình CCNY. Hãy xác nhận chương trình áp dụng với cơ sở chính của bạn.","Macaulay စာရင်းသည် CCNY အစီအစဉ်တစ်ခုထက်ပို၍ ရည်ညွှန်းနိုင်ပါသည်။ မိမိကျောင်းတွင် သက်ဆိုင်သည့် အစီအစဉ်ကို အတည်ပြုပါ။","قد يشير إدراج Macaulay إلى أكثر من خطة دراسية في CCNY. تأكد من الخطة التي تنطبق عليك لدى كليتك الأساسية."],
+  ["The Macaulay listing did not match a verified CCNY plan with the same degree and program. Confirm the home-campus program and current catalog.","La opción de Macaulay aún no tiene una coincidencia verificada de programa y título en CCNY. Confirma el programa y el catálogo con tu campus.","Pour cette option de Macaulay, la correspondance avec un programme et un diplôme de CCNY reste à vérifier. Confirme le programme et le catalogue auprès de ton établissement.","此 Macaulay 条目与 CCNY 同专业、同学位的对应关系尚未核实。请确认所属校区的专业和现行目录。","Chưa xác minh được chương trình và bằng CCNY tương ứng với mục Macaulay này. Hãy xác nhận chương trình và danh mục hiện hành với cơ sở chính của bạn.","ဤ Macaulay ရွေးချယ်မှုအတွက် တူညီသည့် CCNY ဘွဲ့နှင့် အစီအစဉ်ကို မအတည်ပြုရသေးပါ။ မိမိကျောင်း၏ အစီအစဉ်နှင့် လက်ရှိကတ်တလောက်ကို အတည်ပြုပါ။","لم نتحقق من وجود خطة مطابقة في CCNY للدرجة والتخصص المدرجين في Macaulay. تأكد من البرنامج والدليل الحالي لدى كليتك الأساسية."],
+  ["Plan your first year","Planifica tu primer año","Planifiez votre première année","规划你的大学第一年","Lập kế hoạch năm nhất","ပထမနှစ်အတွက် အစီအစဉ်ဆွဲပါ","خطّط لسنتك الجامعية الأولى","Das erste Studienjahr planen"],
+  ["CUNY Major Requirements","Requisitos de las carreras de CUNY","Exigences des spécialités de CUNY","CUNY 专业要求","Yêu cầu ngành học tại CUNY","CUNY အထူးပြုဘာသာရပ် သတ်မှတ်ချက်များ","متطلبات التخصصات في CUNY","Anforderungen für CUNY-Studiengänge"],
+  ["Choose a CUNY college and undergraduate major to see its catalog and available requirements.","Elige una universidad de CUNY y una carrera para ver su catálogo y los requisitos disponibles.","Choisissez un établissement de CUNY et une spécialité de premier cycle pour consulter le catalogue et les exigences disponibles.","选择 CUNY 院校和本科专业，查看课程目录和已公布的要求。","Chọn trường CUNY và ngành bậc đại học để xem danh mục và các yêu cầu hiện có.","ကတ်တလောက်နှင့် လိုအပ်ချက်များကို ကြည့်ရန် CUNY ကောလိပ်နှင့် ဘွဲ့ကြိုအထူးပြုဘာသာရပ်ကို ရွေးပါ။","اختر كلية في CUNY وتخصصًا جامعيًا لعرض الدليل والمتطلبات المتاحة.","Wähle eine CUNY-Hochschule und einen Studiengang, um den Studienkatalog und die verfügbaren Anforderungen zu sehen."],
+  ["CUNY college","Universidad de CUNY","Établissement de CUNY","CUNY 院校","Trường CUNY","CUNY ကောလိပ်","كلية في CUNY","CUNY-Hochschule"],
+  ["Choose a college","Elige una universidad","Choisissez un établissement","选择院校","Chọn trường","ကောလိပ်တစ်ခု ရွေးပါ","اختر كلية","Hochschule wählen"],
+  ["Search undergraduate majors","Busca carreras de grado","Recherchez une spécialité de premier cycle","搜索本科专业","Tìm ngành bậc đại học","ဘွဲ့ကြိုအထူးပြုဘာသာရပ် ရှာပါ","ابحث عن تخصص جامعي","Grundständige Studiengänge suchen"],
+  ["Undergraduate major","Carrera de grado","Spécialité de premier cycle","本科专业","Ngành bậc đại học","ဘွဲ့ကြို အထူးပြုဘာသာရပ်","التخصص الجامعي","Grundständiger Studiengang"],
+  ["Choose a major","Elige una carrera","Choisissez une spécialité","选择专业","Chọn ngành","အထူးပြုဘာသာရပ်တစ်ခု ရွေးပါ","اختر تخصصًا","Studiengang wählen"],
+  ["Choose a college first.","Primero elige una universidad.","Choisissez d’abord un établissement.","请先选择院校。","Hãy chọn trường trước.","ကောလိပ်တစ်ခုကို အရင်ရွေးပါ။","اختر كلية أولًا.","Wähle zuerst eine Hochschule."],
+  ["No undergraduate majors match your search.","Ninguna carrera coincide con tu búsqueda.","Aucune spécialité ne correspond à votre recherche.","没有符合搜索条件的本科专业。","Không có ngành nào phù hợp tìm kiếm của bạn.","ရှာဖွေမှုနှင့် ကိုက်ညီသော ဘွဲ့ကြိုအထူးပြုဘာသာ မရှိပါ။","لا توجد تخصصات جامعية مطابقة لبحثك.","Keine Studiengänge entsprechen deiner Suche."],
+  ["1 matching undergraduate major.","1 carrera coincide.","1 spécialité correspond.","1 个匹配的本科专业。","Có 1 ngành bậc đại học phù hợp.","ကိုက်ညီသော ဘွဲ့ကြိုအထူးပြုဘာသာ ၁ ခု။","تخصص جامعي واحد مطابق.","Ein passender Studiengang."],
+  ["{0} matching undergraduate majors.","{0} carreras coinciden.","{0} spécialités correspondent.","{0} 个匹配的本科专业。","Có {0} ngành bậc đại học phù hợp.","ကိုက်ညီသော ဘွဲ့ကြိုအထူးပြုဘာသာ {0} ခု။","عدد التخصصات الجامعية المطابقة: {0}.","{0} passende Studiengänge."],
+  ["Official CUNY program listings","Lista oficial de programas de CUNY","Liste officielle des programmes de CUNY","CUNY 官方专业列表","Danh sách chương trình chính thức của CUNY","CUNY တရားဝင် အစီအစဉ်စာရင်း","قائمة البرامج الرسمية في CUNY","Offizielle CUNY-Studiengangsliste"],
+  ["Official program catalog","Catálogo oficial del programa","Catalogue officiel du programme","官方专业目录","Danh mục chương trình chính thức","တရားဝင် အစီအစဉ်ကတ်တလောက်","الدليل الرسمي للبرنامج","Offizieller Studienkatalog"],
+  ["Admissions requirements","Requisitos de admisión","Conditions d’admission","入学要求","Yêu cầu tuyển sinh","ဝင်ခွင့်လိုအပ်ချက်များ","شروط القبول"],
+  ["College admissions requirements","Requisitos de admisión de la universidad","Conditions d’admission de l’établissement","院校入学要求","Yêu cầu tuyển sinh của trường","ကောလိပ်ဝင်ခွင့် လိုအပ်ချက်များ","شروط القبول في الكلية","Zulassungsvoraussetzungen der Hochschule"],
+  ["Department curriculum","Plan de estudios del departamento","Programme d’études du département","院系课程计划","Chương trình học của khoa","ဌာန၏ သင်ရိုးညွှန်းတမ်း","الخطة الدراسية للقسم"],
+  ["Catalog year: {0}","Año del catálogo: {0}","Année du catalogue : {0}","目录学年：{0}","Năm danh mục: {0}","ကတ်တလောက်နှစ် — {0}","سنة الدليل: {0}","Katalogjahr: {0}"],
+  ["Catalog year unavailable","Año del catálogo no disponible","Année du catalogue indisponible","目录学年暂不可用","Chưa có năm danh mục","ကတ်တလောက်နှစ် မရနိုင်ပါ","سنة الدليل غير متاحة","Katalogjahr nicht verfügbar"],
+  ["Requirements to enter the major","Requisitos para entrar a la carrera","Conditions d’accès à la spécialité","进入专业的要求","Yêu cầu để vào ngành","အထူးပြုဘာသာရပ် ဝင်ခွင့်လိုအပ်ချက်များ","شروط الالتحاق بالتخصص","Voraussetzungen für die Aufnahme in den Studiengang"],
+  ["Courses required to earn the degree","Cursos requeridos para obtener el título","Cours requis pour obtenir le diplôme","获得学位所需的课程","Các môn bắt buộc để lấy bằng","ဘွဲ့ရရန် လိုအပ်သော ဘာသာရပ်များ","المقررات المطلوبة لنيل الدرجة","Erforderliche Kurse für den Abschluss"],
+  ["View required courses","Ver cursos requeridos","Voir les cours requis","查看必修课程","Xem các môn bắt buộc","လိုအပ်သော ဘာသာရပ်များ ကြည့်ရန်","اعرض المقررات المطلوبة","Erforderliche Kurse anzeigen"],
+  ["First-year applicants","Aspirantes de primer año","Candidats en première année","一年级申请者","Ứng viên năm nhất","ပထမနှစ် လျှောက်ထားသူများ","المتقدمون للسنة الأولى","Bewerbung für das erste Studienjahr"],
+  ["Transfer applicants","Aspirantes por transferencia","Candidats en transfert","转学申请者","Ứng viên chuyển trường","ကျောင်းပြောင်း လျှောက်ထားသူများ","المتقدمون للانتقال من كلية أخرى","Bewerbung für einen Hochschulwechsel"],
+  ["Current students applying to the major","Estudiantes actuales que solicitan entrar a la carrera","Étudiants actuels qui demandent l’accès à la spécialité","申请进入该专业的在校学生","Sinh viên hiện tại đăng ký vào ngành","အထူးပြုဘာသာရပ် လျှောက်ထားသော လက်ရှိကျောင်းသားများ","الطلاب الحاليون المتقدمون إلى التخصص","Bewerbung aus einem laufenden Studium"],
+  ["All applicants","Todos los aspirantes","Tous les candidats","所有申请者","Tất cả ứng viên","လျှောက်ထားသူအားလုံး","جميع المتقدمين"],
+  ["Minimum degree credits: {0}","Créditos mínimos del título: {0}","Crédits minimaux pour le diplôme : {0}","最低学分要求：{0}","Tín chỉ tối thiểu để lấy bằng: {0}","ဘွဲ့အတွက် အနည်းဆုံး ခရက်ဒစ် — {0}","الحد الأدنى للساعات المعتمدة للدرجة: {0}","Mindestzahl an Credits für den Abschluss: {0}"],
+  ["Credits: {0}","Créditos: {0}","Crédits : {0}","学分：{0}","Tín chỉ: {0}","ခရက်ဒစ် — {0}","الساعات المعتمدة: {0}","Credits: {0}"],
+  ["Credit value not verified","Créditos sin verificar","Crédits non vérifiés","学分尚未核实","Chưa xác minh số tín chỉ","ခရက်ဒစ် မစစ်ဆေးရသေးပါ","عدد الساعات المعتمدة غير مؤكد","Anzahl der Credits noch nicht überprüft"],
+  ["No minimum GPA listed in the official sources checked.","Las fuentes oficiales consultadas no indican un promedio mínimo.","Les sources officielles consultées n’indiquent aucune moyenne minimale.","已查阅的官方来源未列出最低 GPA。","Các nguồn chính thức đã kiểm tra không nêu GPA tối thiểu.","စစ်ဆေးခဲ့သော တရားဝင်ရင်းမြစ်များတွင် အနည်းဆုံး GPA မဖော်ပြထားပါ။","لم تذكر المصادر الرسمية التي راجعناها حدًا أدنى للمعدل التراكمي.","Die geprüften offiziellen Quellen nennen keinen Mindest-GPA."],
+  ["CreditPath hasn’t verified this program’s requirements yet","CreditPath aún no ha verificado los requisitos de este programa","CreditPath n’a pas encore vérifié les exigences de ce programme","CreditPath 尚未核实此专业的要求","CreditPath chưa xác minh yêu cầu của chương trình này","CreditPath သည် ဤအစီအစဉ်၏ လိုအပ်ချက်များကို မစစ်ဆေးရသေးပါ","لم يتحقق CreditPath بعد من متطلبات هذا البرنامج","CreditPath hat die Anforderungen dieses Studiengangs noch nicht überprüft"],
+  ["CreditPath hasn’t verified the entry requirements for this program yet.","CreditPath aún no ha verificado los requisitos de ingreso a este programa.","CreditPath n’a pas encore vérifié les conditions d’accès à ce programme.","CreditPath 尚未核实此专业的入读要求。","CreditPath chưa xác minh yêu cầu vào chương trình này.","CreditPath သည် ဤအစီအစဉ်၏ ဝင်ခွင့်လိုအပ်ချက်များကို မစစ်ဆေးရသေးပါ။","لم يتحقق CreditPath بعد من شروط الالتحاق بهذا البرنامج.","CreditPath hat die Zulassungsvoraussetzungen dieses Studiengangs noch nicht überprüft."],
+  ["CreditPath hasn’t verified the degree requirements for this program yet.","CreditPath aún no ha verificado los requisitos del título de este programa.","CreditPath n’a pas encore vérifié les conditions d’obtention de ce diplôme.","CreditPath 尚未核实此专业的毕业要求。","CreditPath chưa xác minh yêu cầu lấy bằng của chương trình này.","CreditPath သည် ဤအစီအစဉ်၏ ဘွဲ့လိုအပ်ချက်များကို မစစ်ဆေးရသေးပါ။","لم يتحقق CreditPath بعد من متطلبات الحصول على الدرجة في هذا البرنامج.","CreditPath hat die Abschlussanforderungen dieses Studiengangs noch nicht überprüft."],
+  ["The official source confirms there are no separate entry requirements for the major.","La fuente oficial confirma que la carrera no tiene requisitos de ingreso adicionales.","La source officielle confirme que la spécialité n’a pas de conditions d’accès distinctes.","官方来源确认该专业没有单独的入读要求。","Nguồn chính thức xác nhận ngành không có yêu cầu vào ngành riêng.","အထူးပြုဘာသာရပ် ဝင်ခွင့်အတွက် သီးခြားလိုအပ်ချက်မရှိကြောင်း တရားဝင်ရင်းမြစ်က အတည်ပြုထားပါသည်။","يؤكد المصدر الرسمي أن هذا التخصص لا يتطلب شروط التحاق منفصلة."],
+  ["Official sources differ","Las fuentes oficiales difieren","Les sources officielles divergent","官方来源有出入","Các nguồn chính thức khác nhau","တရားဝင်ရင်းမြစ်များ ကွဲပြားနေပါသည်","تختلف المصادر الرسمية","Die offiziellen Quellen weichen voneinander ab"],
+  ["See how a NYC college may count your AP score.","Consulta cómo una universidad de NYC puede reconocer tu puntuación AP.","Découvrez comment un établissement de New York peut reconnaître votre score AP.","查看纽约市院校如何认定你的 AP 成绩。","Xem trường ở NYC có thể công nhận điểm AP của bạn như thế nào.","နယူးယောက်မြို့ရှိ ကောလိပ်တစ်ခုက သင်၏ AP ရမှတ်ကို မည်သို့ အသိအမှတ်ပြုနိုင်သည်ကို ကြည့်ပါ။","تعرّف على كيفية احتساب درجتك في اختبار AP لدى إحدى كليات مدينة نيويورك.","Hier erfährst du, wie eine Hochschule in New York City dein AP-Ergebnis anrechnen kann."],
+  ["College or University","Universidad o institución","Établissement ou université","学院或大学","Trường cao đẳng hoặc đại học","ကောလိပ် သို့မဟုတ် တက္ကသိုလ်","الكلية أو الجامعة","Hochschule oder Universität"],
+  ["Search by school, campus, or borough","Busca por institución, campus o distrito","Rechercher par établissement, campus ou arrondissement","按院校、校区或行政区搜索","Tìm theo trường, cơ sở hoặc quận","ကျောင်း၊ ကျောင်းဝင်း သို့မဟုတ် မြို့နယ်အလိုက် ရှာပါ","ابحث باسم الكلية أو الحرم الجامعي أو المنطقة","Nach Hochschule, Campus oder Stadtbezirk suchen"],
+  ["Choose a college or campus from the search results.","Elige una institución o un campus de los resultados.","Choisissez un établissement ou un campus dans les résultats.","请从搜索结果中选择院校或校区。","Chọn trường hoặc cơ sở trong kết quả tìm kiếm.","ရှာဖွေမှုရလဒ်မှ ကောလိပ် သို့မဟုတ် ကျောင်းဝင်းတစ်ခု ရွေးပါ။","اختر كلية أو حرمًا جامعيًا من نتائج البحث.","Wähle eine Hochschule oder einen Campus aus den Suchergebnissen."],
+  ["No matching NYC colleges or campuses.","No hay instituciones ni campus de NYC que coincidan.","Aucun établissement ou campus de New York ne correspond.","没有匹配的纽约市院校或校区。","Không tìm thấy trường hoặc cơ sở phù hợp ở NYC.","ကိုက်ညီသော နယူးယောက်မြို့ ကောလိပ် သို့မဟုတ် ကျောင်းဝင်း မတွေ့ပါ။","لا توجد كليات أو فروع مطابقة في مدينة نيويورك.","Keine passenden Hochschulen oder Standorte in New York City."],
+  ["{0} NYC schools across all five boroughs.","{0} instituciones de los cinco distritos de NYC.","{0} établissements dans les cinq arrondissements de New York.","涵盖纽约市五个行政区的 {0} 所院校。","{0} trường ở cả năm quận của NYC.","နယူးယောက်မြို့၏ မြို့နယ်ငါးခုလုံးရှိ ကျောင်း {0} ကျောင်း။","{0} مؤسسة تعليمية في مناطق مدينة نيويورك الخمس.","{0} Hochschulen in allen fünf New Yorker Stadtbezirken."],
+  ["1 matching campus.","1 campus coincide.","1 campus correspondant.","1 个匹配的校区。","1 cơ sở phù hợp.","ကိုက်ညီသော ကျောင်းဝင်း ၁ ခု။","حرم جامعي واحد مطابق.","Ein passender Campus."],
+  ["{0} matching campuses.","{0} campus coinciden.","{0} campus correspondants.","{0} 个匹配的校区。","{0} cơ sở phù hợp.","ကိုက်ညီသော ကျောင်းဝင်း {0} ခု။","عدد الفروع المطابقة: {0}.","{0} passende Standorte."],
+  ["AP Exam","Examen AP","Examen AP","AP 考试","Bài thi AP","AP စာမေးပွဲ","اختبار AP","AP-Prüfung"],
+  ["AP Score (1–5)","Puntuación AP (1–5)","Score AP (1–5)","AP 成绩（1–5）","Điểm AP (1–5)","AP ရမှတ် (၁–၅)","درجة اختبار AP (من 1 إلى 5)","AP-Ergebnis (1–5)"],
+  ["Choose an AP exam","Elige un examen AP","Choisir un examen AP","选择 AP 考试","Chọn bài thi AP","AP စာမေးပွဲ ရွေးပါ","اختر اختبار AP","AP-Prüfung wählen"],
+  ["Choose a score","Elige una puntuación","Choisir un score","选择成绩","Chọn điểm","ရမှတ်တစ်ခု ရွေးပါ","اختر درجة","Ergebnis wählen"],
+  ["Check AP Credit","Consultar créditos AP","Vérifier les crédits AP","查询 AP 学分","Kiểm tra tín chỉ AP","AP ခရက်ဒစ် စစ်ဆေးပါ","تحقّق من الساعات المعتمدة لاختبار AP","AP-Anrechnung prüfen"],
+  ["AP credit lookup","Consulta de créditos AP","Recherche de crédits AP","AP 学分查询","Tra cứu tín chỉ AP","AP ခရက်ဒစ် ရှာဖွေမှု","البحث عن الساعات المعتمدة لاختبارات AP","AP-Anrechnung prüfen"],
+  ["Check one college","Consultar una institución","Vérifier un établissement","查询一所院校","Tra cứu một trường","ကောလိပ်တစ်ခု စစ်ဆေးရန်","تحقّق من كلية واحدة","Eine Hochschule prüfen"],
+  ["Compare NYC Colleges","Comparar instituciones de NYC","Comparer les établissements de New York","比较纽约市院校","So sánh các trường ở NYC","နယူးယောက်မြို့ရှိ ကောလိပ်များကို နှိုင်းယှဉ်ရန်","قارن بين كليات مدينة نيويورك","New Yorker Hochschulen vergleichen"],
+  ["This comparison covers colleges with verified rules for the selected AP exam.","Esta comparación incluye las instituciones con reglas verificadas para el examen AP seleccionado.","Cette comparaison couvre les établissements dont les règles ont été vérifiées pour l’examen AP sélectionné.","此比较涵盖已核实所选 AP 考试政策的院校。","So sánh này áp dụng cho các trường có quy định đã được xác minh cho bài thi AP đã chọn.","ဤနှိုင်းယှဉ်မှုတွင် ရွေးထားသော AP စာမေးပွဲအတွက် စည်းမျဉ်းများ အတည်ပြုပြီးသော ကောလိပ်များ ပါဝင်သည်။","تشمل هذه المقارنة الكليات التي تحقّقنا من قواعدها للاختبار المحدّد.","Der Vergleich umfasst Hochschulen mit überprüften Regeln für die ausgewählte AP-Prüfung."],
+  ["Compare AP Credit","Comparar créditos AP","Comparer les crédits AP","比较 AP 学分","So sánh tín chỉ AP","AP ခရက်ဒစ် နှိုင်းယှဉ်ရန်","قارن نتائج اختبار AP","AP-Anrechnung vergleichen"],
+  ["Comparison results","Resultados de la comparación","Résultats de la comparaison","比较结果","Kết quả so sánh","နှိုင်းယှဉ်မှုရလဒ်များ","نتائج المقارنة","Vergleichsergebnisse"],
+  ["Minimum qualifying score","Puntuación mínima requerida","Score minimum requis","最低达标成绩","Điểm tối thiểu đủ điều kiện","အရည်အချင်းပြည့်မီရန် အနည်းဆုံးရမှတ်","أدنى درجة مؤهلة","Erforderliches Mindestergebnis"],
+  ["{0} (lowest verified)","{0} (mínimo verificado)","{0} (plus bas score vérifié)","{0}（已核实的最低成绩）","{0} (thấp nhất đã xác minh)","{0} (အတည်ပြုထားသော အနည်းဆုံးရမှတ်)","{0} (أدنى درجة تحقّقنا منها)","{0} (niedrigstes überprüftes Ergebnis)"],
+  ["Minimum unverified","Mínimo sin verificar","Minimum non vérifié","最低成绩尚未核实","Điểm tối thiểu chưa xác minh","အနည်းဆုံးရမှတ်ကို အတည်မပြုရသေးပါ","لم نتحقّق من الحد الأدنى للدرجة","Mindestergebnis noch nicht überprüft"],
+  ["No qualifying score","Ninguna puntuación cumple los requisitos","Aucun score admissible","没有达标成绩","Không có điểm đủ điều kiện","အရည်အချင်းပြည့်မီသော ရမှတ် မရှိပါ","لا توجد درجة مؤهلة","Kein Ergebnis erfüllt die Voraussetzungen"],
+  ["Score {0}","Puntuación {0}","Score {0}","成绩 {0}","Điểm {0}","ရမှတ် {0}","الدرجة: {0}","Ergebnis: {0}"],
+  ["We haven’t verified this AP credit result yet.","Aún no hemos verificado este resultado de créditos AP.","Nous n’avons pas encore vérifié ce résultat de crédits AP.","我们尚未核实此 AP 学分结果。","Chúng tôi chưa xác minh kết quả tín chỉ AP này.","ဤ AP ခရက်ဒစ်ရလဒ်ကို အတည်မပြုရသေးပါ။","لم يتحقّق CreditPath من نتيجة هذا الاختبار بعد.","Wir haben dieses Ergebnis zur AP-Anrechnung noch nicht überprüft."],
+  ["CreditPath hasn’t verified whether {0} awards credit or placement for AP {1} with a score of {2}.","CreditPath aún no ha verificado si {0} otorga créditos o asigna nivel para AP {1} con una puntuación de {2}.","CreditPath n’a pas vérifié si {0} accorde des crédits ou un placement pour l’examen AP {1} avec un score de {2}.","CreditPath 尚未核实 {0} 是否为 AP {1} 的 {2} 分授予学分或安排分班。","CreditPath chưa xác minh liệu {0} có cấp tín chỉ hay xếp lớp cho bài thi AP {1} với điểm {2} hay không.","AP {1} စာမေးပွဲရမှတ် {2} အတွက် {0} က ခရက်ဒစ် သို့မဟုတ် အတန်းသတ်မှတ်ချက် ပေးခြင်းရှိမရှိ CreditPath က အတည်မပြုရသေးပါ။","لم يتحقّق CreditPath مما إذا كانت ⁦{0}⁩ تمنح ساعات معتمدة أو تحدّد المستوى الدراسي بناءً على درجة {2} في اختبار AP في {1}.","CreditPath hat noch nicht überprüft, ob {0} für AP {1} mit dem Ergebnis {2} Credits vergibt oder eine Einstufung anbietet."],
+  ["View official AP policy","Ver la política oficial de AP","Consulter la politique AP officielle","查看官方 AP 政策","Xem chính sách AP chính thức","တရားဝင် AP မူဝါဒကို ကြည့်ပါ","اعرض السياسة الرسمية لاختبارات AP","Offizielle AP-Regeln ansehen"],
+  ["Contact the college","Contactar a la institución","Contacter l’établissement","联系院校","Liên hệ với trường","ကောလိပ်ကို ဆက်သွယ်ပါ","تواصَل مع الكلية","Hochschule kontaktieren"],
+  ["Contact the college to confirm.","Contacta a la institución para confirmarlo.","Contactez l’établissement pour confirmer.","请联系院校确认。","Hãy liên hệ với trường để xác nhận.","အတည်ပြုရန် ကောလိပ်ကို ဆက်သွယ်ပါ။","تواصَل مع الكلية للتأكّد.","Bitte bestätige das bei der Hochschule."],
+  ["No credit awarded","No se otorgan créditos","Aucun crédit accordé","不授予学分","Không được cấp tín chỉ","ခရက်ဒစ် မရရှိပါ","لا تُمنح ساعات معتمدة","Keine Credits vergeben"],
+  ["Course credit","Créditos de la asignatura","Crédit de cours","课程学分","Tín chỉ môn học","ဘာသာရပ်ခရက်ဒစ်","ساعات معتمدة لمقرر","Kursanrechnung"],
+  ["Elective credit","Crédito optativo","Crédit de cours au choix","选修学分","Tín chỉ tự chọn","ရွေးချယ်ဘာသာ ခရက်ဒစ်","ساعات معتمدة اختيارية","Anrechnung als Wahlfach"],
+  ["Elective code","Código de crédito optativo","Code du crédit optionnel","选修学分代码","Mã tín chỉ tự chọn","ရွေးချယ်ဘာသာရပ်ကုဒ်","رمز المقرر الاختياري","Wahlfachcode"],
+  ["Placement","Asignación de nivel","Placement","分班","Xếp lớp","အတန်းသတ်မှတ်ခြင်း","تحديد المستوى الدراسي","Einstufung"],
+  ["Placement into","Asignación a","Placement dans","可进入课程","Xếp vào lớp","သတ်မှတ်သော အတန်း","التأهّل لدراسة","Einstufung in"],
+  ["A score of 3 meets the prerequisite for Calculus I (MATH-UA 121).","Una puntuación de 3 cumple el requisito previo de Cálculo I (MATH-UA 121).","Un score de 3 remplit le prérequis pour Calculus I (MATH-UA 121).","3 分满足微积分 I（MATH-UA 121）的先修要求。","Điểm 3 đáp ứng điều kiện tiên quyết của Calculus I (MATH-UA 121).","ရမှတ် ၃ သည် Calculus I (MATH-UA 121) ၏ ကြိုတင်သတ်မှတ်ချက်ကို ပြည့်မီသည်။","الدرجة 3 تستوفي شرط الالتحاق بمقرر Calculus I (MATH-UA 121)."],
+  ["MA-UY 914 Precalculus counts toward prerequisites only.","MA-UY 914 Precálculo cuenta solo como requisito previo.","Le cours MA-UY 914 Precalculus compte uniquement comme prérequis.","MA-UY 914 预备微积分仅用于满足先修要求。","MA-UY 914 Precalculus chỉ được tính cho điều kiện tiên quyết.","MA-UY 914 Precalculus ကို ကြိုတင်သတ်မှတ်ချက်အတွက်သာ ထည့်တွက်ပါသည်။","يُحتسب مقرر MA-UY 914 Precalculus لتلبية المتطلبات المسبقة فقط."],
+  ["Applies to students entering Tandon in fall 2024 or later.","Se aplica a quienes ingresen en Tandon a partir del otoño de 2024.","S’applique aux étudiants qui entrent à Tandon à partir de l’automne 2024.","适用于 2024 年秋季及以后入读坦登工程学院的学生。","Áp dụng cho sinh viên nhập học Tandon từ mùa thu năm 2024 trở đi.","၂၀၂၄ ခုနှစ် ဆောင်းဦးကာလမှစ၍ Tandon သို့ ဝင်ရောက်သည့် ကျောင်းသားများအတွက် အကျုံးဝင်သည်။","ينطبق هذا على الطلاب الملتحقين بكلية Tandon في خريف 2024 أو بعده."],
+  ["Equivalent course","Asignatura equivalente","Cours équivalent","等效课程","Môn học tương đương","ညီမျှသော ဘာသာရပ်","المقرر المعادل","Gleichwertiger Kurs"],
+  ["Official AP policy","Política oficial de AP","Politique AP officielle","官方 AP 政策","Chính sách AP chính thức","တရားဝင် AP မူဝါဒ","السياسة الرسمية لاختبارات AP","Offizielle AP-Regeln"],
+  ["Official course catalog","Catálogo oficial de asignaturas","Catalogue officiel des cours","官方课程目录","Danh mục môn học chính thức","တရားဝင် ဘာသာရပ်စာရင်း","دليل المقررات الرسمي","Offizieller Kurskatalog"],
+  ["AP Credit Checker","Consulta de créditos AP","Vérification des crédits AP","AP 学分查询","Tra cứu tín chỉ AP","AP ခရက်ဒစ် စစ်ဆေးရန်","التحقق من الساعات المعتمدة لاختبارات AP","AP-Anrechnung prüfen"],
+  ["College Transfer Credits","Créditos de transferencia universitaria","Crédits de transfert universitaire","大学转学学分","Tín chỉ chuyển tiếp đại học","ကောလိပ် လွှဲပြောင်းခရက်ဒစ်များ","نقل الساعات المعتمدة بين الكليات","Hochschulcredits übertragen"],
+  ["Some entry requirements still need verification.",null,null,null,null,null,null,"Einige Zulassungsvoraussetzungen werden noch geprüft."],
+  ["Some degree requirements still need verification.",null,null,null,null,null,null,"Einige Abschlussanforderungen werden noch geprüft."],
+  ["Still to verify",null,null,null,null,null,null,"Noch zu prüfen"],
+  ["NYC colleges and campuses",null,null,null,null,null,null,"Hochschulen und Standorte in New York City"],
+  ["Credits","Créditos","Crédits","学分","Tín chỉ","ခရက်ဒစ်",null,"Credits"],
+  ["These requirements apply to the standard home-campus plan. Joint transfer pathways have separate catalog entries."],
+  ["These are the standard Baruch requirements. Consult the home-campus catalog for concentration-specific or online degree requirements."],
+  ["Macaulay lists this as a B.A. Baruch’s catalog identifies it as a B.S. Confirm the home-campus degree with Macaulay."],
+  ["Macaulay lists a B.A. The current Baruch catalog and department publish a B.S. with multiple tracks. Confirm the degree with Macaulay."],
+  ["Macaulay lists Liberal Arts separately from its Ad Hoc major. A distinct current Baruch degree plan still needs confirmation."],
+  ["College of Liberal Arts and Science declaration policy"],
+  ["Registrar declaration instructions"],
+  ["A GPA of at least 2.0 is required to declare a CLAS major. Some programs set additional requirements."],
+  ["Submit the declaration in iDeclare. Declare by 60 credits to keep eligible for affected financial aid. Follow any separate program application steps."],
+  ["College admissions catalog"],
+  ["College graduation requirements"],
+  ["Guttman Health Information Technology program"],
+  ["Health Information Technology is an online A.A.S. and is listed for fall admission. Select it as your preferred program on the CUNY application."],
+  ["Programs of study"],
+  ["College-wide admission"],
+  ["Apply as a first-year student and submit proof of high school graduation, a high school equivalency credential, or equivalent international credentials. Proof is required before enrollment."],
+  ["After admission, accept the offer and complete New Student Orientation and the required Guttman Bridge Program before starting the semester."],
+  ["The catalog encourages fall applicants to apply by February 1. Applications are reviewed on a rolling basis as space permits. June 15 is the college’s published deadline to accept a fall offer."],
+  ["Use the CUNY transfer application. Submit proof of high school completion and official transcripts from every college attended."],
+  ["The college catalog requires transfer applicants to meet CUNY retention standards. Guttman offers an individual credit evaluation after application."],
+  ["College-wide major change"],
+  ["Use Guttman Registrar’s Major/Concentration Change form (1045) to request a change of major."],
+  ["Registrar forms and applications"],
+  ["The department publishes a 61-credit A.A.S. The catalog lists 36 credits in major courses and required Common Core coursework."],
+  ["Guttman’s college-wide graduation requirements include a minimum 2.00 cumulative GPA and 30 degree credits earned at Guttman."],
+  ["Complete two writing-intensive courses. The catalog identifies ENGL 203 as writing intensive."],
+  ["Students assigned reading and writing support take the noncredit ENGL 103A with ENGL 103. Course prerequisites and placement may affect which alternatives you can take."],
+  ["Core courses"],
+  ["Complete 36 credits in the listed major courses."],
+  ["Complete both courses."],
+  ["Choose an approved option for your math placement."],
+  ["Complete together with MATH 103B for this option."],
+  ["Complete together with MATH 103A for this option."],
+  ["Life and Physical Sciences"],
+  ["Choose an approved course."],
+  ["U.S. Experience in Its Diversity"],
+  ["Complete the listed course."],
+  ["Creative Expression"],
+  ["Individual and Society"],
+  ["Additional Common Core elective"],
+  ["Choose one additional course from the Common Core areas above. Check the catalog or DegreeWorks for program-specific substitutions and placement."],
+  ["The catalog’s overall requirement displays a minimum of 60 credits. The department says this A.A.S. requires 61 credits and its degree map also totals 61. Confirm the total for your catalog year with Guttman."],
+  ["Department degree map"],
+  ["Apply to City College and be ready to start at the calculus level."],
+  ["The Grove overview lists an overall high-school average of at least 85%, two years of English, and four years of math including precalculus with an average of at least 80%."],
+  ["The overview also lists three years of science, including one year each of physics and chemistry with grades of at least 80%. A year-long college course can substitute for each of those sciences."],
+  ["The detailed freshman page gives different preparation requirements. Confirm which criteria apply with Grove before applying."],
+  ["The published Grove application deadlines are February 1 for fall entry and September 15 for spring entry."],
+  ["External and second-degree applicants apply through City College. The transfer page also says applicants must satisfy Grove’s first-year criteria."],
+  ["At least a 2.7 overall college GPA and a 2.5 college math and science GPA. No grade below C in any math or science attempt used in that calculation. All attempts count, including repeats."],
+  ["Complete at least 24 college credits and the equivalents of MATH 20100 and MATH 21200 (Calculus I and II) and PHYS 20700 (calculus-based University Physics I), each with a C or higher."],
+  ["External applicants need the requirements completed at application and show math and science proficiency on transcripts. The published deadlines are February 1 for fall and September 15 for spring."],
+  ["CCNY students outside Grove meet the same transfer criteria, including both GPAs. Apply in iDeclare while completing the last prerequisites if necessary and attach transcripts from any other colleges attended."],
+  ["Internal application windows are May 15–June 15 for fall and November 15–December 15 for spring. The decision can include grades from the current term."],
+  ["Students already in Grove should meet with the Computer Engineering staff advisor first to change into this major."],
+  ["Graduation GPA: at least 2.0 overall. The department also requires a quality-point average of at least zero (a C average) in the specified CSC and EE courses and ENGR 20400 in the published curriculum."],
+  ["Complete 30 credits of 30000-level or higher EE and CSC courses at CCNY. The bulletin requires at least 30 liberal arts and sciences credits."],
+  ["The department lists 129–132 total credits. The exact curriculum depends on the catalog and on the Spring 2027 transition."],
+  ["Complete the separate Creative Challenge by February 1 for fall entry. The program does not admit for spring. The school waitlists challenges received after February 1 through May 1 and does not consider submissions after May 1."],
+  ["Show college-level proficiency in reading, writing, and math."],
+  ["Apply to CCNY through CUNY in addition to the Creative Challenge. Spitzer lists an overall high-school average of at least 80."],
+  ["Spitzer lists a minimum overall college GPA of 2.8 for transfer and second-degree applicants. Submit college transcripts. A digital portfolio is required for transfers from a NAAB-accredited program."],
+  ["Complete the Creative Challenge and the process for changing majors listed by Spitzer."],
+  ["Overall graduation GPA: 2.0 minimum in the bulletin. Complete the final 30 credits at CCNY and at least 40 liberal arts and sciences credits."],
+  ["To enter the fourth year, the bulletin lists at least 90 credits, a 2.33 cumulative GPA, and a 2.33 GPA in AES and ARCH courses. These are progression requirements."],
+  ["The 152-credit curriculum applies to students who entered starting Fall 2024. Earlier cohorts have a 160-credit curriculum."],
+  ["Complete ENG 101, PSY 100, MAT 104, CHE 121, and BIO 425 with a C or higher in each. A prerequisite can be repeated once for a higher grade."],
+  ["Minimum 2.5 overall GPA and 2.5 GPA in the five prerequisite courses. The published minimums are used for consideration. Seats are limited, and the department considers prerequisite GPA together with the HESI score."],
+  ["Take the BMCC HESI A2 Nursing Admission Test. Other schools’ scores are not accepted. You may attempt the test no more than twice, in different semesters."],
+  ["Apply separately to the RN program after the prerequisite grades are final in DegreeWorks. The department lists January 31 through May 31 for fall RN applications and August 1 through November 1 for spring RN applications."],
+  ["The HESI application has its own window. BMCC lists January 15 through May 31 for fall admission and August 15 through November 15 for spring admission. Fall applicants must finish prerequisites by the end of the spring term. Spring applicants must finish them before the exam."],
+  ["Apply to BMCC first. First-year applicants must have graduated high school or earned a high school equivalency credential."],
+  ["New students planning to study Nursing enter BMCC as Undeclared Health majors until accepted into the Nursing program."],
+  ["Apply to BMCC as a transfer student. BMCC’s college-wide transfer GPA minimum is 2.0 cumulative, separate from the Nursing program minimums."],
+  ["Send transcripts to BMCC Admissions and the Nursing Academic Advisor. Have Admissions confirm prerequisite transfer credit. Grades from approved prerequisite courses are used in the prerequisite GPA."],
+  ["Science courses must have been taken within five years of the program application. Nursing courses must be taken at BMCC."],
+  ["Work with the Nursing Academic Advisor to apply for the HESI and confirm eligibility. The Nursing department reviews applicants for a change into the major using the program minimums and competitive selection rules above."],
+  ["The department states that Undeclared Health students who reach 30 earned credits without admission to one of the listed clinical programs must choose another major."],
+  ["BMCC’s graduation minimum is a 2.0 GPA. The Nursing catalog lists 15 credits in residence and at least 21 credits in liberal arts and science."],
+  ["BMCC requires a writing-intensive course beyond ENG 201 unless the student has a bachelor’s degree or higher."],
+  ["For clinical placement, the department requires medical clearance, drug screening, and a background check."],
+  ["Apply to Brooklyn College and submit the separate B.F.A. Acting application."],
+  ["For the audition, submit a three-minute recording with two contrasting monologues, a two-minute personal video, a personal statement, and a Top 10 list of your choice."],
+  ["The department considers only complete applications and holds callbacks in person."],
+  ["Complete 65–66 credits in the Acting track."],
+  ["Earn at least a C in every theater course used for the major. Course substitutions require approval from the department. Complete Brooklyn College Pathways and other college-wide graduation requirements separately."],
+  ["Apply to Brooklyn College and contact the Theater Department to arrange an interview and portfolio review. The department decides admission after the review."],
+  ["Complete 66 credits in the Design and Technical Production track."],
+  ["Enroll as a degree-seeking student at a CUNY college. Complete at least 12 college credits and meet the published 2.80 cumulative GPA standard. CUNY BA considers lower GPAs individually."],
+  ["Apply separately with a personal statement, transcripts, and a proposal for one or two individualized Areas of Concentration. The application guide lists an admissions appointment."],
+  ["For Spring 2027 the published priority deadline was November 1, 2026. The program says it accepts applications through mid-January."],
+  ["At least 90 credits in the liberal arts and sciences."],
+  ["Graduation requires a 2.50 overall GPA and a 2.50 GPA in the approved concentration or concentrations."],
+  ["Complete at least 30 CUNY classroom credits while a CUNY BA student. Specific courses are approved individually with a faculty mentor."],
+  ["For the 2027 cycle, graduate high school by June 30, 2027 and have at least an 85 cumulative high-school average across the first three years. Submit three essays and five recommendations."],
+  ["Complete no more than one semester of college coursework after high school with a minimum 3.5 college GPA and enroll in a laboratory science course that first semester. Send a college transcript if you want credit considered."],
+  ["At least 60 credits in the liberal arts and sciences."],
+  ["Required writing courses"],
+  ["Math and science requirements"],
+  ["Engineering and computer science core"],
+  ["Spring 2027 course transition"],
+  ["Practice and ethics elective"],
+  ["Elective track · Systems"],
+  ["Elective track · Computation and Signal Processing"],
+  ["Required theater courses"],
+  ["Approved acting electives"],
+  ["Approved theater electives and sequences"],
+  ["Production practicum electives"],
+  ["General education and electives"],
+  ["Macaulay home-campus listings"],
+  ["NYSED higher education directory"],
+  ["NYSED Inventory of Registered Programs"],
+  ["Manhattan"],
+  ["Brooklyn"],
+  ["Queens"],
+  ["Bronx"],
+  ["Staten Island"],
+  ["African American Studies"],
+  ["2-D Art and Design"],
+  ["3-D Art and Design"],
+  ["Art History"],
+  ["Biology"],
+  ["Business with Personal Finance"],
+  ["Calculus AB"],
+  ["Calculus BC"],
+  ["Chemistry"],
+  ["Chinese Language and Culture"],
+  ["Comparative Government and Politics"],
+  ["Computer Science A"],
+  ["Computer Science Principles"],
+  ["Cybersecurity"],
+  ["Drawing"],
+  ["English Language and Composition"],
+  ["English Literature and Composition"],
+  ["Environmental Science"],
+  ["European History"],
+  ["French Language and Culture"],
+  ["German Language and Culture"],
+  ["Human Geography"],
+  ["Italian Language and Culture"],
+  ["Japanese Language and Culture"],
+  ["Latin"],
+  ["Macroeconomics"],
+  ["Microeconomics"],
+  ["Music Theory"],
+  ["Networking"],
+  ["Physics 1: Algebra-Based"],
+  ["Physics 2: Algebra-Based"],
+  ["Physics C: Electricity and Magnetism"],
+  ["Physics C: Mechanics"],
+  ["Precalculus"],
+  ["Psychology"],
+  ["Research"],
+  ["Seminar"],
+  ["Spanish Language and Culture"],
+  ["Spanish Literature and Culture"],
+  ["Statistics"],
+  ["United States Government and Politics"],
+  ["United States History"],
+  ["World History: Modern"],
+  ["Credit may satisfy core or major requirements depending on the program."],
+  ["MA-UY 914 Precalculus counts toward prerequisites only. Applies to students entering Tandon in fall 2024 or later."],
+  ["Fulfills the Math & Quantitative Reasoning Common Core requirement."],
+  ["Barnard awards exam credit for either Calculus AB or Calculus BC. Taking Calculus I forfeits the AB exam credit."],
+  ["For non-engineering majors. Your college or major determines how the credit applies. Taking MATH 1106 or MATH 1110 forfeits the exam credit."],
+  ["Applies to Northeastern programs. Continuing Marymount Manhattan students should confirm their program requirements."],
+  ["The department recommends a starting course based on your major. Taking MATH 1201 can reduce the MATH 1300 AP credit."],
+  ["Applies to exams taken after May 2023 under the policy for Stern, Sy Syms, and Yeshiva College."],
+  ["Applies to exams taken after May 2023. The policy counts this as Quantitative Skills at Stern and IDS 1010 at Sy Syms."],
+  ["Applies to exams taken after May 2023. The policy counts this as Quantitative Skills at Stern and toward total credits at Sy Syms."],
+  ["Applies to exams taken after May 2023. The policy counts this toward EXQM at Yeshiva College and as IDS 1010 at Sy Syms."],
+  ["Applies to exams taken after May 2023. The policy counts this toward EXQM at Yeshiva College and toward total credits at Sy Syms."],
+  ["Fulfills the Mathematics core requirement."],
+  ["Fulfills the Mathematics core requirement and satisfies the Calculus I requirement for a science or math major or a math minor."],
 ];
 const uiOriginal = new WeakMap();
 
@@ -5077,7 +5490,7 @@ function uiText(english, values) {
 
 function originalUiText(text) {
   const key = uiKey(text);
-  return UI_ROWS.find(row => row.some(value => uiKey(value) === key))?.[0] ?? text;
+  return UI_ROWS.find(row => row.some(value => typeof value === 'string' && uiKey(value) === key))?.[0] ?? text;
 }
 
 const englishSentences = typeof Intl.Segmenter === 'function'
@@ -8350,6 +8763,8 @@ function renderWorkspace(tab = activeTab) {
 
 
 function navTitle(tab) {
+  const tool = WORKSPACE_TOOLS.get(tab);
+  if (tool) return uiText(tool.title);
   if (tab === 'credential-evaluation') return t('credentialEvaluationTitle');
   const label = NAV_LINKS.get(tab).lastElementChild;
   return label.dataset.i18n ? t(label.dataset.i18n) : uiText(label.textContent);
@@ -8358,8 +8773,10 @@ function navTitle(tab) {
 function activateTab(tab) {
   activeTab = tab;
   byId('plan-toolbar').hidden = tab === 'credential-evaluation';
+  const parent = WORKSPACE_TOOLS.get(tab)?.parent ?? tab;
   for (const name of WORKSPACE_ROUTES.keys()) {
-    const active = name === tab;
+    if (WORKSPACE_TOOLS.has(name)) continue;
+    const active = name === parent;
     const link = NAV_LINKS.get(name);
     if (link && active) {
       link.setAttribute('aria-current', 'page');
@@ -8369,6 +8786,15 @@ function activateTab(tab) {
       link?.removeAttribute('aria-current');
     }
     byId(name + '-panel').hidden = !active;
+  }
+  for (const tablist of WORKSPACE_TABLISTS) {
+    const currentTab = tablist.dataset.page === parent ? tab : tablist.dataset.page;
+    for (const link of tablist.querySelectorAll('[role="tab"]')) {
+      const selected = link.dataset.openTab === currentTab;
+      link.setAttribute('aria-selected', String(selected));
+      link.tabIndex = selected ? 0 : -1;
+      byId(link.getAttribute('aria-controls')).hidden = !selected;
+    }
   }
   if (tab === 'plan') renderPlan(current());
   if (tab === 'finance') renderFinance();
@@ -9235,6 +9661,12 @@ const SAMPLE_VIEWS = { transfer: 'plan', 'first-year': 'first-year', 'part-time'
 const NAV_LINKS = new Map([...document.querySelectorAll('.workspace-nav [data-tab]')].map(link => [link.dataset.tab, link]));
 const WORKSPACE_ROUTES = new Map([...NAV_LINKS].map(([tab, link]) => [tab, link.getAttribute('href')]));
 WORKSPACE_ROUTES.set('credential-evaluation', document.querySelector('.credential-callout a').getAttribute('href'));
+const WORKSPACE_TOOLS = new Map([
+  ['ap-credit', { parent: 'transfer', title: 'AP Credit Checker', link: byId('transfer-ap-tab') }],
+  ['major-requirements', { parent: 'first-year', title: 'CUNY Major Requirements', link: byId('major-requirements-tab') }],
+]);
+const WORKSPACE_TABLISTS = document.querySelectorAll('.workspace-tabs[data-page]');
+for (const [tab, tool] of WORKSPACE_TOOLS) WORKSPACE_ROUTES.set(tab, tool.link.getAttribute('href'));
 const ROUTE_TABS = new Map([...WORKSPACE_ROUTES].map(([tab, route]) => [route, tab]));
 
 function sampleState(name) {
@@ -10522,6 +10954,24 @@ function renderToolFinder() {
   }
 }
 
+for (const tablist of WORKSPACE_TABLISTS) {
+  tablist.addEventListener('keydown', event => {
+    const links = [...tablist.querySelectorAll('[role="tab"]')];
+    const index = links.indexOf(event.target);
+    if (index === -1) return;
+    const forward = getComputedStyle(tablist).direction === 'rtl' ? -1 : 1;
+    const next = {
+      ArrowLeft: (index - forward + links.length) % links.length,
+      ArrowRight: (index + forward + links.length) % links.length,
+      Home: 0,
+      End: links.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    openTab(links[next].dataset.openTab);
+    links[next].focus({ preventScroll: true });
+  });
+}
 byId('tool-search').addEventListener('input', renderToolFinder);
 setupCunyLookup();
 refreshPlannerInputs();
@@ -10529,5 +10979,11 @@ startHub();
 const workspaceRouter = CreditPathRouter.create(window, ROUTE_TABS, SAMPLE_VIEWS[SAMPLE_PLAN] ?? 'overview', showTab);
 renderWorkspace(workspaceRouter.start() ?? SAMPLE_VIEWS[SAMPLE_PLAN] ?? 'overview');
 </script>
+<script src="ap-school-directory.js"></script>
+<script src="ap-credit-policies.js"></script>
+<script src="ap-credit-checker.js"></script>
+<script src="cuny-major-directory.js"></script>
+<script src="cuny-major-requirements.js"></script>
+<script src="major-requirements.js"></script>
 </body>
 </html>

@@ -21,10 +21,15 @@ test('all referenced interface keys have Arabic and German copy', () => {
 });
 
 test('canonical routes preserve the redesigned application view and legacy bookmarks', () => {
-  const routes = new Map([['#/', 'overview'], ['#/apply', 'apply'], ['#/loans-and-other-aid', 'loans']]);
+  const routes = new Map([
+    ['#/', 'overview'], ['#/apply', 'apply'], ['#/loans-and-other-aid', 'loans'],
+    ['#/transfer-credits/ap-credit-checker', 'ap-credit'], ['#/start-college/major-requirements', 'major-requirements'],
+  ]);
   for (const [hash, fallback, view, canonical] of [
     ['#/home', 'apply', 'overview', '#/'],
     ['#/loans', 'apply', 'loans', '#/loans-and-other-aid'],
+    ['#/ap-credit-checker', 'overview', 'ap-credit', '#/transfer-credits/ap-credit-checker'],
+    ['#/start-college/major-requirements', 'overview', 'major-requirements', '#/start-college/major-requirements'],
     ['#/apply', 'overview', 'apply', '#/apply'],
     ['#/invalid', 'apply', 'apply', '#/apply'],
   ]) assert.deepEqual(CreditPathRouter.resolve(hash, routes, fallback), { view, canonical });
@@ -47,6 +52,9 @@ test('the generated Worker serves the new assets and validates consent before pa
     ['campus-library.webp', 'image/webp'], ['course-pdf.js', 'text/javascript'],
     ['workspace/router.js', 'text/javascript'], ['advisor/institutions.json', 'application/json'],
     ['transcript/parser.js', 'text/javascript'], ['transcript/samples/mixed-transcript.pdf', 'application/pdf'],
+    ['ap-school-directory.js', 'text/javascript'], ['ap-credit-policies.js', 'text/javascript'],
+    ['ap-credit-checker.js', 'text/javascript'], ['cuny-major-directory.js', 'text/javascript'],
+    ['cuny-major-requirements.js', 'text/javascript'], ['major-requirements.js', 'text/javascript'],
   ]) {
     const response = await worker.fetch(new Request(origin + '/' + file));
     assert.equal(response.status, 200);

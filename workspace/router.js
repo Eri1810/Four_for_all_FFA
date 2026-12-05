@@ -1,6 +1,7 @@
 globalThis.CreditPathRouter = (() => {
   const aliases = new Map([
     ['#/home', '#/'], ['#/loans', '#/loans-and-other-aid'],
+    ['#/ap-credit-checker', '#/transfer-credits/ap-credit-checker'],
   ]);
 
   function resolve(hash, routes, fallback) {
