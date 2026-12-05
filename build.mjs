@@ -1,8 +1,13 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
-const readerFiles = ['course-ocr.js', 'course-pdf.js'];
-const [homepage, photo, worker, hosting, ...readers] = await Promise.all([
+const assetFiles = [
+  'course-ocr.js', 'course-pdf.js', 'workspace/router.js', 'workspace/copy.js',
+  'workspace/discovery.js', 'advisor/navigation.js', 'advisor/privacy.js',
+  'advisor/knowledge.js', 'advisor/email.js', 'advisor/institutions.json', 'transcript/parser.js',
+  ...(await readdir(new URL('transcript/samples/', root))).map(file => 'transcript/samples/' + file),
+];
+const [homepage, photo, worker, hosting, privacy, email, ...assets] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('campus-library.webp', root)),
   readFile(new URL('index.js', root), 'utf8'),
@@ -10,15 +15,19 @@ const [homepage, photo, worker, hosting, ...readers] = await Promise.all([
     if (error.code !== 'ENOENT') throw error;
     return null;
   }),
-  ...readerFiles.map(file => readFile(new URL(file, root), 'utf8')),
+  readFile(new URL('advisor/privacy.js', root), 'utf8'),
+  readFile(new URL('advisor/email.js', root), 'utf8'),
+  ...assetFiles.map(file => readFile(new URL(file, root))),
 ]);
 
 // Sites serves this Worker as one deployable module, including the existing app.
 const embeddedAssets = [
   'const HOMEPAGE = ' + JSON.stringify(homepage) + ';',
   'const CAMPUS_PHOTO = Uint8Array.from(atob(' + JSON.stringify(photo.toString('base64')) + '), byte => byte.charCodeAt(0));',
-  'const COURSE_READER_SCRIPTS = ' + JSON.stringify(Object.fromEntries(
-    readerFiles.map((file, index) => ['/' + file, readers[index]]))) + ';',
+  privacy,
+  email,
+  'const SITE_ASSETS = ' + JSON.stringify(Object.fromEntries(
+    assetFiles.map((file, index) => ['/' + file, assets[index].toString('base64')]))) + ';',
 ];
 
 await mkdir(new URL('dist/server/', root), { recursive: true });
