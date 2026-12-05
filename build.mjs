@@ -10,8 +10,12 @@ const [homepage, photo, worker, ...scripts] = await Promise.all([
 ]);
 
 // Sites serves this Worker as one deployable module, including the existing app.
+const credentialEvaluationData = JSON.parse(
+  homepage.match(/<script id="creditpath-credential-evaluation-data" type="application\/json">([\s\S]*?)<\/script>/)[1],
+);
 const embeddedAssets = [
   'const HOMEPAGE = ' + JSON.stringify(homepage) + ';',
+  'const CREDENTIAL_EVALUATION_DATA = ' + JSON.stringify(credentialEvaluationData) + ';',
   'const CAMPUS_PHOTO = Uint8Array.from(atob(' + JSON.stringify(photo.toString('base64')) + '), byte => byte.charCodeAt(0));',
   'const COURSE_READER_SCRIPTS = ' + JSON.stringify(Object.fromEntries(
     readers.map((path, index) => ['/assets/' + path, scripts[index]]))) + ';',
