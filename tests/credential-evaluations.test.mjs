@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -18,8 +18,11 @@ let stage;
 
 before(async () => {
   stage = await mkdtemp(join(tmpdir(), 'creditpath-credentials-'));
-  await Promise.all(['build.mjs', 'index.html', 'index.js', 'campus-library.webp', 'course-ocr.js', 'course-pdf.js']
-    .map(name => copyFile(join(root, name), join(stage, name))));
+  await Promise.all([
+    ...['build.mjs', 'index.html', 'index.js', 'campus-library.webp', 'course-ocr.js', 'course-pdf.js']
+      .map(name => copyFile(join(root, name), join(stage, name))),
+    ...['advisor', 'transcript', 'workspace'].map(name => cp(join(root, name), join(stage, name), { recursive: true })),
+  ]);
   await promisify(execFile)(process.execPath, [join(stage, 'build.mjs')]);
 });
 

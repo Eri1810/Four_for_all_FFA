@@ -1,12 +1,23 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
-const readers = ['course-ocr.js', 'course-pdf.js'];
-const [homepage, photo, worker, ...scripts] = await Promise.all([
+const assetFiles = [
+  'course-ocr.js', 'course-pdf.js', 'workspace/router.js', 'workspace/copy.js',
+  'workspace/discovery.js', 'advisor/navigation.js', 'advisor/privacy.js',
+  'advisor/knowledge.js', 'advisor/email.js', 'advisor/institutions.json', 'transcript/parser.js',
+  ...(await readdir(new URL('transcript/samples/', root))).map(file => 'transcript/samples/' + file),
+];
+const [homepage, photo, worker, hosting, privacy, email, ...assets] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('campus-library.webp', root)),
   readFile(new URL('index.js', root), 'utf8'),
-  ...readers.map(path => readFile(new URL(path, root), 'utf8')),
+  readFile(new URL('.openai/hosting.json', root)).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  }),
+  readFile(new URL('advisor/privacy.js', root), 'utf8'),
+  readFile(new URL('advisor/email.js', root), 'utf8'),
+  ...assetFiles.map(file => readFile(new URL(file, root))),
 ]);
 
 // Sites serves this Worker as one deployable module, including the existing app.
@@ -17,17 +28,14 @@ const embeddedAssets = [
   'const HOMEPAGE = ' + JSON.stringify(homepage) + ';',
   'const CREDENTIAL_EVALUATION_DATA = ' + JSON.stringify(credentialEvaluationData) + ';',
   'const CAMPUS_PHOTO = Uint8Array.from(atob(' + JSON.stringify(photo.toString('base64')) + '), byte => byte.charCodeAt(0));',
-  'const COURSE_READER_SCRIPTS = ' + JSON.stringify(Object.fromEntries(
-    readers.map((path, index) => ['/assets/' + path, scripts[index]]))) + ';',
+  privacy,
+  email,
+  'const SITE_ASSETS = ' + JSON.stringify(Object.fromEntries(
+    assetFiles.map((file, index) => ['/' + file, assets[index].toString('base64')]))) + ';',
 ];
 
 await mkdir(new URL('dist/server/', root), { recursive: true });
 await writeFile(new URL('dist/server/index.js', root), [...embeddedAssets, worker].join('\n'));
-
-const hosting = await readFile(new URL('.openai/hosting.json', root)).catch(error => {
-  if (error.code !== 'ENOENT') throw error;
-  return null;
-});
 if (hosting) {
   await mkdir(new URL('dist/.openai/', root), { recursive: true });
   await writeFile(new URL('dist/.openai/hosting.json', root), hosting);
