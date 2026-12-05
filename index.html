@@ -40,7 +40,7 @@ button:disabled { cursor: default; opacity: .6; }
 .shell { width: min(100% - 64px, 1160px); margin-inline: auto; }
 .muted, .help { color: var(--muted); }
 .help { font-size: .875rem; }
-.skip-link { position: absolute; z-index: 10; top: -80px; left: 16px; background: white; padding: 10px 16px; }
+.skip-link { position: absolute; z-index: 10; top: -80px; inset-inline-start: 16px; background: white; padding: 10px 16px; }
 .skip-link:focus { top: 12px; }
 
 .site-header { background: var(--paper); }
@@ -74,7 +74,7 @@ input:not([type="checkbox"]), textarea, select {
 input::placeholder { color: #66768f; }
 select {
   appearance: none;
-  padding-right: 31px;
+  padding-inline-end: 31px;
   background:
     linear-gradient(45deg, transparent 51%, #566884 51%) calc(100% - 16px) 50% / 5px 5px no-repeat,
     linear-gradient(135deg, #566884 50%, transparent 50%) calc(100% - 11px) 50% / 5px 5px no-repeat,
@@ -147,7 +147,7 @@ summary { font-weight: 650; color: var(--blue-hover); }
 .summary-lines, .breakdown-list { list-style: none; padding: 0; margin: 12px 0 0; }
 .summary-lines li, .breakdown-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; color: var(--muted); font-size: .91rem; }
 .summary-lines li strong, .breakdown-list strong { color: var(--ink); white-space: nowrap; }
-.remaining ul { margin: 9px 0 0; padding-left: 19px; color: var(--muted); }
+.remaining ul { margin: 9px 0 0; padding-inline-start: 19px; color: var(--muted); }
 .remaining li { margin: 6px 0; font-size: .94rem; }
 
 .milestone-field, .purpose-field { width: min(100%, 267px); flex: 0 0 auto; }
@@ -168,9 +168,9 @@ summary { font-weight: 650; color: var(--blue-hover); }
 .extras { margin-top: 16px; padding-top: 11px; border-top: 1px solid var(--line); }
 .extras .fields-grid { margin-top: 9px; }
 .cost-breakdown { overflow: hidden; }
-.breakdown-table { border-collapse: collapse; margin-top: 11px; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; text-align: right; }
+.breakdown-table { border-collapse: collapse; margin-top: 11px; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; text-align: end; }
 .breakdown-table th, .breakdown-table td { padding: 8px 4px; border-bottom: 1px solid #e0eae3; vertical-align: top; }
-.breakdown-table th:first-child { text-align: left; }
+.breakdown-table th:first-child { text-align: start; }
 .breakdown-table th[scope="row"] { font-weight: 570; }
 .breakdown-table tbody tr:last-child { font-weight: 740; }
 .cost-breakdown .help { margin-top: 13px; }
@@ -193,7 +193,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .footer-inner { display: grid; grid-template-columns: 1fr 1.1fr; gap: 25px; padding-block: 24px; }
 .footer-inner > div > p, .footer-inner details p { color: var(--muted); font-size: .9rem; margin-top: 7px; }
 .footer-inner summary { color: var(--ink); cursor: pointer; }
-.footer-inner ul { padding-left: 20px; margin-block: 8px 12px; font-size: .9rem; }
+.footer-inner ul { padding-inline-start: 20px; margin-block: 8px 12px; font-size: .9rem; }
 .footer-inner li { margin-bottom: 6px; }
 
 @media (max-width: 940px) {
@@ -224,7 +224,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
   .header-actions { gap: 11px; }
   .brand { font-size: 1.13rem; }
   .course-head { grid-template-columns: 1fr; }
-  .course-head .status { margin-left: 29px; justify-self: start; }
+  .course-head .status { margin-inline-start: 29px; justify-self: start; }
   .course-fields { grid-template-columns: 1fr; }
   .panel { padding: 15px; }
   .fields-grid { grid-template-columns: 1fr; }
@@ -254,7 +254,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .campus-field { max-width: 100%; }
 .upload-zone { display: flex; flex-wrap: wrap; column-gap: 13px; row-gap: 10px; align-items: center; background: #f2f8f3; border: 1px dashed #91b7a2; border-radius: 12px; padding: 15px; }
 .upload-zone.dragging { background: #e2f0e5; border-color: var(--blue); }
-.upload-zone .button { margin-left: auto; }
+.upload-zone .button { margin-inline-start: auto; }
 .upload-text { flex: 1 1 185px; min-width: 0; }
 .upload-text p { margin-top: 3px; }
 .upload-icon { display: grid; place-content: center; width: 37px; height: 37px; border-radius: 9px; background: #e1eaff; }
@@ -269,7 +269,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .compact-heading { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .review-rows { display: grid; gap: 10px; margin-bottom: 14px; }
 .review-row { padding: 11px; background: #f6fbf7; border: 1px solid var(--line); border-radius: 10px; }
-.review-row .text-button { display: block; margin-left: auto; min-height: 35px; padding: 4px 0 0; }
+.review-row .text-button { display: block; margin-inline-start: auto; min-height: 35px; padding: 4px 0 0; }
 .review-rows:empty { display: none; }
 .semester-timeline { display: grid; gap: 14px; margin-bottom: 22px; }
 .semester-stage { padding: 16px; }
@@ -278,7 +278,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .semester-terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 10px; list-style: none; padding: 0; margin: 0; }
 .semester-card { border: 1px solid #d9e4fc; border-radius: 10px; padding: 11px; background: #f5faf6; }
 .semester-stage.destination .semester-card { background: #eff8f3; border-color: #cde8da; }
-.semester-card ul { padding-left: 17px; margin: 6px 0 0; color: var(--muted); font-size: .875rem; }
+.semester-card ul { padding-inline-start: 17px; margin: 6px 0 0; color: var(--muted); font-size: .875rem; }
 .semester-card li + li { margin-top: 4px; }
 .stage-note { margin-top: 10px; }
 .credit-review-panel { margin-bottom: 22px; }
@@ -328,7 +328,7 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .checklist-program h4 { margin: 0 0 3px; font-size: 1rem; }
 .checklist-category { padding: 8px 0; border-top: 1px solid var(--line); }
 .checklist-category li { padding: 4px 0; }
-.checklist-category li .status { margin-left: 5px; }
+.checklist-category li .status { margin-inline-start: 5px; }
 .checklist-category p { margin: 0; }
 .match-detail .help { margin-bottom: 4px; }
 @media (max-width: 600px) {
@@ -384,7 +384,8 @@ input:not([type="checkbox"]), textarea, select {
 
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline-start: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -392,7 +393,7 @@ input:not([type="checkbox"]), textarea, select {
   padding: 18px 12px 15px;
   overflow: auto;
   background: var(--rail);
-  border-right: 1px solid #113126;
+  border-inline-end: 1px solid #113126;
 }
 
 .sidebar-scrim { display: none; }
@@ -403,7 +404,7 @@ input:not([type="checkbox"]), textarea, select {
   color: white;
   background: transparent;
   border: 0;
-  text-align: left;
+  text-align: start;
   line-height: 1.12;
 }
 
@@ -443,7 +444,7 @@ input:not([type="checkbox"]), textarea, select {
   border: 1px solid transparent;
   border-radius: 9px;
   color: var(--rail-text);
-  text-align: left;
+  text-align: start;
   font-size: .91rem;
   font-weight: 600;
   line-height: 1.35;
@@ -466,7 +467,7 @@ input:not([type="checkbox"]), textarea, select {
 }
 
 .sidebar .tabs a[aria-current="page"] .nav-icon { color: #d6f4b7; }
-.workspace-body { min-width: 0; margin-left: var(--sidebar-width); }
+.workspace-body { min-width: 0; margin-inline-start: var(--sidebar-width); }
 .workspace-bar {
   position: sticky;
   z-index: 4;
@@ -620,7 +621,7 @@ input:not([type="checkbox"]), textarea, select {
   color: var(--ink);
   background: var(--paper);
   box-shadow: 0 2px 5px #15352a06;
-  text-align: left;
+  text-align: start;
   transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
@@ -726,7 +727,7 @@ input:not([type="checkbox"]), textarea, select {
 
 @media (max-width: 780px) {
   :root { --header-height: 62px; }
-  .workspace-body { margin-left: 0; }
+  .workspace-body { margin-inline-start: 0; }
   .workspace-bar { z-index: 7; padding-inline: 13px; }
   .menu-button {
     display: inline-flex;
@@ -749,6 +750,7 @@ input:not([type="checkbox"]), textarea, select {
   }
   .sidebar .brand { margin-bottom: 16px; }
   .sidebar.is-open { visibility: visible; }
+  html[dir="rtl"] .sidebar { box-shadow: -9px 0 30px #123b2e30; }
   .sidebar-scrim {
     position: fixed;
     inset: var(--header-height) 0 0;
@@ -899,10 +901,10 @@ input:not([type="checkbox"]), textarea, select {
 #hub-faq details, #source-drawer { margin-top: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 #hub-faq details p { margin: 9px 0 7px; color: var(--muted); font-size: .94rem; }
 #source-content { margin-top: 13px; }
-#source-content ul { padding-left: 19px; }
+#source-content ul { padding-inline-start: 19px; }
 #source-content p { margin-top: 8px; color: var(--muted); font-size: .91rem; }
 .chat-panel { min-width: 0; }
-.chat-heading .text-button { margin-left: auto; white-space: nowrap; }
+.chat-heading .text-button { margin-inline-start: auto; white-space: nowrap; }
 .chat-tools { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; flex-wrap: wrap; }
 .chat-panel .message p { white-space: pre-line; overflow-wrap: anywhere; }
 .chat-panel .message .actions { margin-top: 6px; }
@@ -1063,13 +1065,13 @@ dialog::backdrop { background: #142e257a; }
   font: 700 .86rem/1 system-ui, sans-serif;
 }
 .term-help [role="tooltip"] {
-  display: none; position: absolute; z-index: 3; top: calc(100% + 4px); left: 0;
+  display: none; position: absolute; z-index: 3; top: calc(100% + 4px); inset-inline-start: 0;
   width: min(240px, 58vw); padding: 10px 12px; border: 1px solid #9db9aa; border-radius: 8px;
   background: #fff; color: var(--ink); box-shadow: 0 6px 18px #123b2e26;
   text-align: start; font-size: .87rem; font-weight: 500; line-height: 1.4;
 }
 .term-help[data-open] [role="tooltip"], .term-help:not([data-dismissed]):is(:hover, :focus-within) [role="tooltip"] { display: block; }
-.status-with-help .term-help [role="tooltip"] { left: auto; right: 0; }
+.status-with-help .term-help [role="tooltip"] { inset-inline-start: auto; inset-inline-end: 0; }
 .credit-placement { margin-bottom: 15px; }
 .credit-placement-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin-block: 12px; }
 .credit-placement-list dt { font-weight: 680; }
@@ -1095,7 +1097,7 @@ dialog::backdrop { background: #142e257a; }
   .sample-links, .credit-placement-list { grid-template-columns: 1fr; }
   .deadline-entry { grid-template-columns: 1fr; }
   .plan-toolbar { padding-bottom: 5px; }
-  .status-with-help .term-help [role="tooltip"] { right: auto; left: 0; }
+  .status-with-help .term-help [role="tooltip"] { inset-inline-end: auto; inset-inline-start: 0; }
 }
 .semester-settings { margin-bottom: 20px; }
 .semester-settings h3 { margin-bottom: 12px; }
@@ -1208,11 +1210,15 @@ dialog::backdrop { background: #142e257a; }
   .print-plan th, .print-plan td { padding: 1.4mm 2mm; border: 1px solid #bbb; text-align: start; vertical-align: top; }
   .print-plan tr, .print-plan li { break-inside: avoid; }
 }
-html[dir="rtl"] .workspace-frame { direction: ltr; }
-html[dir="rtl"] .app-main :is(h1,h2,h3,p,label,summary,dt,dd,th,li):not([dir]),
-html[dir="rtl"] .sidebar :is(h2,a span:not(.nav-icon)),
-html[dir="rtl"] .workspace-bar #current-view-label,
-html[dir="rtl"] .guided-next, html[dir="rtl"] .app-footer { direction: rtl; }
+html[dir="rtl"] select:not([data-course-edit="grade"]) {
+  background-position: left 11px center, left 16px center;
+}
+html[dir="rtl"] .review-fields select:not([data-course-edit="grade"]) {
+  background-position: left 8px center, left 13px center;
+}
+html[dir="rtl"] .hero-media::after { background: linear-gradient(270deg, #123b2e4a, transparent 32%); }
+:lang(ar) :is(h1, h2, h3, h4) { letter-spacing: normal; }
+:lang(ar) .home-hero h1 { line-height: 1.15; }
 html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-course-edit="code"],[data-course-edit="grade"]) {
   direction: ltr;
   unicode-bidi: isolate;
@@ -1278,8 +1284,6 @@ html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-cou
   .ap-checker button[type="submit"] { width: 100%; }
 }
 .credit-tool > .section-header { margin-block-start: 4px; }
-:root[dir="rtl"] :is(.workspace-tabs, .credit-tool) { direction: rtl; text-align: start; }
-:root[dir="rtl"] .credit-tool :is(h2, h3, h4) { letter-spacing: normal; }
 </style>
 <script src="workspace/router.js"></script>
 <script src="workspace/copy.js"></script>
@@ -5506,15 +5510,15 @@ function advisorQuestionForGuide(question) {
   const original = originalUiText(question);
   if (original !== question || document.documentElement.lang === 'en') return original;
   const topicHints = [
-    [/co[uû]t|cost[oe]|matr[ií]cula|学费|费用|học phí|chi phí|ကုန်ကျစရိတ်|ကျောင်းလခ/iu, 'cost'],
-    [/semestre|学期|học kỳ|စာသင်ကာလ/iu, 'semester'],
-    [/cr[eé]dit|学分|tín chỉ|ခရက်ဒစ်/iu, 'credits'],
-    [/beca|bourse|奖学金|học bổng|ပညာသင်ဆု/iu, 'scholarships'],
-    [/pr[eé]stamo|pr[eê]t|贷款|khoản vay|ချေးငွေ/iu, 'loans'],
-    [/aide financi[eè]re|ayuda financiera|助学金|hỗ trợ tài chính|ငွေကြေးအထောက်အပံ့/iu, 'financial aid'],
-    [/recours|apelaci[oó]n|申诉|kháng nghị|အယူခံ/iu, 'SAP appeal'],
-    [/admisi[oó]n|admission|录取|招生|tuyển sinh|ဝင်ခွင့်/iu, 'admissions'],
-    [/primer a[ñn]o|premi[eè]re ann[eé]e|大一|新生|năm nhất|ပထမနှစ်/iu, 'first year'],
+    [/co[uû]t|cost[oe]|matr[ií]cula|学费|费用|học phí|chi phí|ကုန်ကျစရိတ်|ကျောင်းလခ|تكاليف|تكلفة|رسوم/iu, 'cost'],
+    [/semestre|学期|học kỳ|စာသင်ကာလ|الفصل الدراسي|الفصول الدراسية/iu, 'semester'],
+    [/cr[eé]dit|学分|tín chỉ|ခရက်ဒစ်|الساعات المعتمدة|ساعة معتمدة/iu, 'credits'],
+    [/beca|bourse|奖学金|học bổng|ပညာသင်ဆု|منحة|منح دراسية/iu, 'scholarships'],
+    [/pr[eé]stamo|pr[eê]t|贷款|khoản vay|ချေးငွေ|قرض|قروض/iu, 'loans'],
+    [/aide financi[eè]re|ayuda financiera|助学金|hỗ trợ tài chính|ငွေကြေးအထောက်အပံ့|المساعدة المالية/iu, 'financial aid'],
+    [/recours|apelaci[oó]n|申诉|kháng nghị|အယူခံ|اعتراض|استئناف/iu, 'SAP appeal'],
+    [/admisi[oó]n|admission|录取|招生|tuyển sinh|ဝင်ခွင့်|القبول|الالتحاق/iu, 'admissions'],
+    [/primer a[ñn]o|premi[eè]re ann[eé]e|大一|新生|năm nhất|ပထမနှစ်|السنة الأولى|السنة الجامعية الأولى/iu, 'first year'],
   ];
   return [question, ...topicHints.filter(([pattern]) => pattern.test(question)).map(([, hint]) => hint)].join(' ');
 }
