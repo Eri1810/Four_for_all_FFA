@@ -194,11 +194,12 @@ export default {
     if (pathname === '/' || pathname === '/index.html') {
       return pageAsset(request, HOMEPAGE, 'text/html; charset=utf-8', 'no-cache');
     }
-    if (pathname === '/assets/campus-library.webp') {
+    if (pathname === '/campus-library.webp' || pathname === '/assets/campus-library.webp') {
       return pageAsset(request, CAMPUS_PHOTO, 'image/webp', 'public, max-age=86400');
     }
-    if (Object.hasOwn(COURSE_READER_SCRIPTS, pathname)) {
-      return pageAsset(request, COURSE_READER_SCRIPTS[pathname], 'text/javascript; charset=utf-8', 'public, max-age=86400');
+    const readerPath = pathname.startsWith('/assets/') ? pathname.slice('/assets'.length) : pathname;
+    if (Object.hasOwn(COURSE_READER_SCRIPTS, readerPath)) {
+      return pageAsset(request, COURSE_READER_SCRIPTS[readerPath], 'text/javascript; charset=utf-8', 'public, max-age=86400');
     }
     return json({ error: 'Page unavailable.' }, 404);
   },

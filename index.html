@@ -1255,7 +1255,7 @@ dialog::backdrop { background: #142e257a; }
                   <p class="hero-description">Choose what you need help with today.</p>
                 </div>
                 <div class="hero-media">
-                  <img src="assets/campus-library.webp" alt="" width="1100" height="733">
+                  <img src="campus-library.webp" alt="" width="1100" height="733">
                 </div>
               </div>
               <section class="panel home-plan" id="home-plan" aria-labelledby="home-plan-title" hidden>
@@ -8474,7 +8474,7 @@ async function loadScript(url) {
 }
 
 async function loadReaderAssets(type) {
-  await loadScript('assets/course-' + type + '.js');
+  await loadScript('course-' + type + '.js');
   const assets = creditPathReaderAssets[type];
   delete creditPathReaderAssets[type];
   if (!assets) throw new Error('Course reader assets are unavailable.');
