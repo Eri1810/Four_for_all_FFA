@@ -296,8 +296,6 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .message p { white-space: pre-line; }
 .message.user { justify-self: end; color: white; background: #2448be; }
 .message .help { margin-top: 6px; }
-.chat-prompts { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 18px 12px; }
-.chat-prompts .button { font-size: .875rem; padding: 6px 10px; min-height: 37px; white-space: normal; text-align: left; }
 .chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
 
 @media (max-width: 740px) {
@@ -1177,7 +1175,25 @@ dialog::backdrop { background: #142e257a; }
   .print-plan th, .print-plan td { padding: 1.4mm 2mm; border: 1px solid #bbb; text-align: start; vertical-align: top; }
   .print-plan tr, .print-plan li { break-inside: avoid; }
 }
+html[dir="rtl"] .workspace-frame { direction: ltr; }
+html[dir="rtl"] .app-main :is(h1,h2,h3,p,label,summary,dt,dd,th,li):not([dir]),
+html[dir="rtl"] .sidebar :is(h2,a span:not(.nav-icon)),
+html[dir="rtl"] .workspace-bar #current-view-label,
+html[dir="rtl"] .guided-next, html[dir="rtl"] .app-footer { direction: rtl; }
+html[dir="rtl"] :is(.course-code,#email-recipient,input[type="number"],[data-course-edit="code"],[data-course-edit="grade"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 </style>
+<script src="workspace/router.js"></script>
+<script src="workspace/copy.js"></script>
+<script src="advisor/navigation.js"></script>
+<script src="workspace/discovery.js"></script>
+<script src="advisor/privacy.js"></script>
+<script src="advisor/knowledge.js"></script>
+<script src="advisor/email.js"></script>
+<script src="transcript/parser.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#planner" data-i18n="skip">Skip to workspace</a>
@@ -1232,7 +1248,7 @@ dialog::backdrop { background: #142e257a; }
           <label class="sr-only" for="hub-language" data-i18n="language">Language</label>
           <select id="hub-language" title="Website language">
             <option value="en">English</option><option value="es">Español</option><option value="fr">Français</option>
-            <option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="my">မြန်မာ</option>
+            <option value="zh">中文</option><option value="vi">Tiếng Việt</option><option value="my">မြန်မာ</option><option value="ar" lang="ar" dir="rtl">العربية</option><option value="de" lang="de">Deutsch</option>
           </select>
           <button class="profile-button" id="profile-button" type="button"><span class="profile-initial" id="profile-initial" aria-hidden="true">G</span><span id="profile-label" data-original-content>Guest</span></button>
         </div>
@@ -1344,7 +1360,19 @@ dialog::backdrop { background: #142e257a; }
                   <button class="button secondary" type="button" id="pick-course-files">Choose files</button>
                 </div>
                 <div class="actions import-actions">
-                  <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
+                  <label class="field">Sample transcript
+                <select id="transcript-sample">
+                  <option value="">BMCC screenshot</option>
+                  <option value="text-transcript.pdf">Text PDF transcript</option>
+                  <option value="scanned-transcript.pdf">Scanned PDF transcript</option>
+                  <option value="mixed-transcript.pdf">Mixed PDF transcript</option>
+                  <option value="degree-audit.pdf">Degree audit PDF</option>
+                  <option value="portal.png">Portal screenshot</option>
+                  <option value="overlap.jpg">Overlapping JPEG rows</option>
+                  <option value="overlap.webp">Overlapping WebP rows</option>
+                </select>
+              </label>
+              <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
                   <button type="button" class="text-button" id="manual-course">Add a course manually</button>
                   <button type="button" class="text-button" id="jump-course-review" aria-controls="course-review" hidden>Review courses</button>
                 </div>
@@ -1567,10 +1595,9 @@ dialog::backdrop { background: #142e257a; }
                 <button type="button" class="text-button" id="chat-new">New conversation</button>
               </div>
               <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation"></div>
-              <div id="chat-prompts" class="chat-prompts" aria-label="Suggested questions"></div>
               <form id="chat-form" class="chat-form">
                 <label class="sr-only" for="chat-question">Ask a question</label>
-                <input id="chat-question" placeholder="Ask about your plan or financial aid" maxlength="300" required autocomplete="off">
+                <input id="chat-question" dir="auto" placeholder="Ask about your plan or financial aid" maxlength="300" required autocomplete="off">
                 <button class="button primary" type="submit">Send</button>
               </form>
             </section>
@@ -1600,11 +1627,14 @@ dialog::backdrop { background: #142e257a; }
           </div>
           <div class="content-grid email-grid">
             <div class="panel draft">
+              <label class="field">Question for your advisor
+                <input id="email-prompt" type="text" maxlength="360" dir="auto" autocomplete="off">
+              </label>
               <p class="recipient"><span>To</span> <strong id="email-recipient"></strong></p>
               <label class="field" for="email-subject">Subject</label>
-              <input id="email-subject" type="text" maxlength="200">
+              <input id="email-subject" dir="auto" type="text" maxlength="200">
               <label class="field body-label" for="email-body">Message</label>
-              <textarea id="email-body" rows="13" maxlength="7000" spellcheck="true"></textarea>
+              <textarea id="email-body" dir="auto" rows="13" maxlength="7000" spellcheck="true"></textarea>
               <div class="actions">
                 <button type="button" class="button primary" id="copy-email">Copy draft</button>
                 <a class="button secondary" id="email-app">Open email app</a>
@@ -1770,6 +1800,9 @@ dialog::backdrop { background: #142e257a; }
               </div>
             </div>
             <section class="panel hub-pad about-project">
+              <h3><label for="tool-search">Find a CreditPath tool</label></h3>
+              <input id="tool-search" type="search" maxlength="90">
+              <ul id="tool-results" aria-live="polite"></ul>
               <h3 data-i18n="about">About CreditPath</h3>
               <p class="help"><a href="https://creditpath-feedback.heinhtetaung783.chatgpt.site/" target="_blank" rel="noopener noreferrer">Share feedback about CreditPath</a></p>
               <p class="muted" data-i18n="aboutText">CreditPath helps New York City students choose a college, plan their courses, see how credits may transfer, and compare costs and financial aid.</p>
@@ -2265,8 +2298,8 @@ License: Apache-2.0
 
 function createCunyCatalog(data) {
   const grades = ['F', 'D-', 'D', 'D+', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+'];
-  const recordedGrades = [...grades.slice(1).reverse(), 'F', 'P', 'CR', 'TR', 'W', 'WD', 'WU', 'NC'];
-  const failingGrades = new Set(['F', 'W', 'WD', 'WU', 'NC']);
+  const recordedGrades = [...grades.slice(1).reverse(), 'F', 'P', 'CR', 'TR', 'W', 'WD', 'WU', 'NC', 'NP', 'WF', 'U', 'I', 'INC'];
+  const failingGrades = new Set(['F', 'W', 'WD', 'WU', 'NC', 'NP', 'WF', 'U']);
   const schoolKeys = { ccny: 'city', laguardia: 'lagcc', queensborough: 'qcc' };
   const institutions = new Map(data.institutions.map(college => [college.id, college]));
   const campusIds = new Map(data.institutions.map(college => [schoolKeys[college.id] ?? college.id, college.id]));
@@ -2393,7 +2426,7 @@ function createCunyCatalog(data) {
 const CUNY = createCunyCatalog(JSON.parse(document.getElementById('creditpath-cuny-data').textContent));
 </script>
 <script id="creditpath-aid-content">
-const HUB_LANGUAGES = ['en', 'es', 'fr', 'zh', 'vi', 'my'];
+const HUB_LANGUAGES = ['en', 'es', 'fr', 'zh', 'vi', 'my', 'ar', 'de'];
 
 const HUB_COPY = {
   overview: ["Home", "Inicio", "Accueil", "首页", "Trang chủ", "ပင်မစာမျက်နှာ"],
@@ -2779,7 +2812,7 @@ const HUB_FAQ = [
 </script>
 <script id="creditpath-localization">
 // Interface copy is separate from official names, saved plans, and what a student types.
-const UI_LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR', zh: 'zh-CN', vi: 'vi-VN', my: 'my-MM' };
+const UI_LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR', zh: 'zh-CN', vi: 'vi-VN', my: 'my-MM', ar: 'ar', de: 'de-DE' };
 const UI_ROWS = [
   ["Code", "Código", "Code", "代码", "Mã", "ကုဒ်"],
   ["1 published rule from BMCC to {0}.", "1 regla publicada de BMCC a {0}.", "1 règle publiée de BMCC vers {0}.", "BMCC 到 {0} 有 1 条已公布的转学分规则。", "1 quy tắc đã công bố khi chuyển từ BMCC đến {0}.", "BMCC မှ {0} သို့ ထုတ်ပြန်ထားသော စည်းမျဉ်း ၁ ခု။"],
@@ -3648,6 +3681,8 @@ function uiLocale() {
   return UI_LOCALES[document.documentElement.lang] ?? UI_LOCALES.en;
 }
 
+const additionalUi = new Map(CreditPathCopy.phrases.map(phrase => [uiKey(phrase), phrase]));
+
 function uiText(english, values) {
   if (typeof english !== 'string' || !english) return english;
   const index = Math.max(0, HUB_LANGUAGES.indexOf(document.documentElement.lang));
@@ -3655,16 +3690,19 @@ function uiText(english, values) {
   const exact = uiExact.get(uiKey(english));
   const format = (text, args) => text.replace(/\{(\d+)\}/g, (marker, i) => args[i] ?? marker);
 
-  if (values) return format((index && exact?.[index]) || english, values);
+  const language = document.documentElement.lang;
+  const translation = CreditPathCopy.get('ui', additionalUi.get(uiKey(english)), language) ?? exact?.[index];
+  if (values) return format(translation ?? english, values);
   if (!index || !compact) return english;
-  if (exact) return english.replace(english.trim(), () => exact[index]);
+  if (translation) return english.replace(english.trim(), () => translation);
 
   for (const { row, order, pattern } of uiPatterns) {
     const match = pattern.exec(compact);
     if (!match) continue;
     const args = [];
     order.forEach((id, i) => { args[id] = uiText(match[i + 1]); });
-    return english.replace(english.trim(), () => format(row[index], args));
+    const template = CreditPathCopy.get('ui', row[0], language) ?? row[index];
+    if (template) return english.replace(english.trim(), () => format(template, args));
   }
   return english;
 }
@@ -4035,6 +4073,7 @@ const SAMPLE_PLAN = ['transfer', 'first-year', 'part-time'].includes(sampleName)
 const hubProfiles = loadProfiles();
 const hubChats = new Map();
 let hubState = readHubState();
+const aidBudgetDrafts = new WeakMap();
 let storageAvailable = checkLocalStorage();
 let liveAdvisorAvailable = false;
 let liveAdvisorEnabled = false;
@@ -4136,12 +4175,14 @@ function translateList(values) {
 }
 
 function t(key) {
-  return HUB_COPY[key] ? translateList(HUB_COPY[key]) : key;
+  return CreditPathCopy.get('hub', key, hubProfiles.language) ?? (HUB_COPY[key] ? translateList(HUB_COPY[key]) : key);
 }
 
 function applyLanguage() {
   byId('hub-language').value = hubProfiles.language;
   document.documentElement.lang = hubProfiles.language;
+  document.documentElement.dir = hubProfiles.language === 'ar' ? 'rtl' : 'ltr';
+  renderToolFinder();
   document.querySelectorAll('[data-i18n]').forEach(element => {
     const key = element.dataset.i18n;
     if (HUB_COPY[key]) element.textContent = t(key);
@@ -4446,8 +4487,9 @@ function renderAid() {
   byId('aid-transfer-field').hidden = !estimate.localRoute;
   if (estimate.localRoute) byId('aid-transfer-label').textContent = uiText(
     'Total grants and scholarships for the route via {0} ($)', [COLLEGES[estimate.localCampus].short]);
-  byId('aid-direct').value = budget.directAid;
-  byId('aid-transfer').value = budget.transferAid;
+  const draft = aidBudgetDrafts.get(budget);
+  byId('aid-direct').value = draft?.direct ?? budget.directAid;
+  byId('aid-transfer').value = draft?.transfer ?? budget.transferAid;
   byId('aid-budget-status').textContent = '';
 }
 
@@ -4693,7 +4735,7 @@ function chatIntroduction(data) {
 function renderThreadList() {
   const { items, selected } = chatThreads();
   byId('chat-thread').replaceChildren(...items.map(thread => new Option(
-    (thread.messages[0]?.prompt ? uiText(thread.messages[0].prompt) : thread.messages[0]?.text)?.slice(0, 45)
+    thread.messages[0]?.text.slice(0, 45)
       || uiText('Untitled conversation'), thread.id, false, thread.id === selected)));
 }
 
@@ -4732,7 +4774,11 @@ async function sendLiveQuestion(question, grounded, data, signal) {
   };
   const response = await fetch('/api/advisor', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, facts, language: hubProfiles.language }), signal,
+    body: JSON.stringify({
+      question: CreditPathPrivacy.redact(question, 300), consent: true,
+      facts: { ...facts, answerFromDemo: CreditPathPrivacy.redact(facts.answerFromDemo, 3200) },
+      language: hubProfiles.language,
+    }), signal,
   });
   if (!response.ok) throw new Error('Advisor service unavailable.');
   const result = await response.json();
@@ -4740,20 +4786,31 @@ async function sendLiveQuestion(question, grounded, data, signal) {
   return result.reply.trim();
 }
 
-async function handleAdvisorQuestion(value, prompt = '') {
+async function handleAdvisorQuestion(value) {
   const question = value.trim().slice(0, 300);
   if (!question || advisorRequest) return;
   const data = current();
   const thread = currentThread();
   const profile = hubProfiles.active;
-  const guideQuestion = prompt || advisorQuestionForGuide(question);
-  const localAnswer = aidAdvisorAnswer(guideQuestion) ?? advisorAnswer(guideQuestion, data);
+  const guideQuestion = advisorQuestionForGuide(question);
+  const views = toolViews();
+  const tool = CreditPathDiscovery.navigation(question, toolEnvironment(), views);
+  const history = thread.messages.filter(message => message.type === 'user').slice(-4).map(message => message.text);
+  const retrieved = CreditPathKnowledge.retrieve(guideQuestion, history, advisorDirectory);
+  const namedLocal = retrieved.school && [data.track.school, COLLEGES[state.journey.origin]?.name]
+    .some(name => name && CreditPathKnowledge.institutions(name, advisorDirectory).includes(retrieved.school));
+  const academic = namedLocal && retrieved.courseSpecific ? null
+    : CreditPathKnowledge.localAnswer(retrieved, hubProfiles.language);
+  const localAnswer = tool ? { text: uiText('Open {0}.', [tool.label]), tool: tool.id, sources: [], localOnly: true }
+    : (retrieved.namedTarget || retrieved.explicitUnknown ? academic : null) ??
+      aidAdvisorAnswer(guideQuestion) ??
+      (retrieved.courseSpecific && !retrieved.school ? null : academic) ?? advisorAnswer(guideQuestion, data);
   const answer = { type: 'advisor', ...localAnswer, mode: 'guide' };
-  thread.messages.push({ type: 'user', text: question, prompt }, answer);
+  thread.messages.push({ type: 'user', text: question }, answer);
   if (thread.messages.length > 40) thread.messages.splice(2, 2);
   byId('chat-question').value = '';
   byId('chat-question').focus({ preventScroll: true });
-  if (!liveAdvisorEnabled) {
+  if (!liveAdvisorEnabled || localAnswer.localOnly || CreditPathPrivacy.blocked(question)) {
     renderAdvisor();
     return;
   }
@@ -4927,11 +4984,17 @@ function startHub() {
     saveState();
     showAidProgress();
   });
+  byId('aid-budget-form').addEventListener('input', event => {
+    if (!['aid-direct', 'aid-transfer'].includes(event.target.id)) return;
+    const { budget } = financeContext();
+    aidBudgetDrafts.set(budget, { direct: byId('aid-direct').value, transfer: byId('aid-transfer').value });
+  });
   byId('aid-budget-form').addEventListener('submit', event => {
     event.preventDefault();
     const { budget, estimate } = financeContext();
     budget.directAid = Number(byId('aid-direct').value || 0);
     if (estimate.localRoute) budget.transferAid = Number(byId('aid-transfer').value || 0);
+    aidBudgetDrafts.delete(budget);
     const saved = saveState();
     byId('aid-budget-status').textContent = saved ? t('budgetSaved') : 'Aid totals updated for this session.';
   });
@@ -5131,6 +5194,7 @@ async function importWorkspace(event) {
       throw new Error('Invalid plan');
     }
     if (hubProfiles.active !== profile || !byId('plan-file-dialog').open || busyImport || input.files[0] !== file) return;
+    if (!window.confirm(uiText('Import this plan and replace your current profile’s saved plan and checklists?'))) return;
     applyWorkspace(createState(backup.plan), readHubState(backup.aid));
     const saved = saveState();
     input.value = '';
@@ -5527,6 +5591,7 @@ function setupWorkspaceTools() {
 </script>
 <script id="creditpath-planner">
 const SOURCES = {
+  ...CreditPathKnowledge.sources,
   bmccCosts: ['BMCC tuition and fees', 'https://www.bmcc.cuny.edu/students/bursar/tuition-and-fees/'],
   bmccPathwaysEnglish: ['BMCC Pathways English Composition', 'https://www.bmcc.cuny.edu/academics/pathways/english-composition/'],
   bmccEnglish: ['BMCC English course listings', 'https://www.bmcc.cuny.edu/academics/departments/english/english-department-course-listings/'],
@@ -6750,11 +6815,7 @@ function activateTab(tab) {
   renderHub(tab);
 }
 
-function tabFromLocation() {
-  return ROUTE_TABS.get(location.hash) ?? (SAMPLE_PLAN ? SAMPLE_VIEWS[SAMPLE_PLAN] : 'overview');
-}
-
-function showTab(tab) {
+function showTab(tab, scroll = 0) {
   closeSidebar();
   activateTab(tab);
   const heading = viewHeading(tab);
@@ -6762,33 +6823,12 @@ function showTab(tab) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
   }
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  window.scrollTo({ top: scroll, behavior: 'instant' });
 }
 
 function openTab(tab) {
-  const route = NAV_LINKS.get(tab)?.getAttribute('href');
-  if (!route) return;
-  if (location.hash !== route) {
-    try {
-      history.pushState(null, '', route);
-    } catch {
-      // Some browsers restrict the History API for local files.
-      location.hash = route;
-    }
-  }
-  showTab(tab);
+  workspaceRouter.open(tab);
 }
-
-function followLocation() {
-  if (location.hash && !location.hash.startsWith('#/')) return;
-  const tab = tabFromLocation();
-  if (activeTab === tab) return;
-  if (tab === 'email') emailConfirmationCode = '';
-  showTab(tab);
-}
-
-window.addEventListener('popstate', followLocation);
-window.addEventListener('hashchange', followLocation);
 
 function openPlanEditor() {
   const { kind, origin, startProgram } = state.journey;
@@ -7276,6 +7316,7 @@ let lastAppealDraft = '';
 
 function clearEmailDrafts() {
   emailDraftEdits.clear();
+  byId('email-prompt').value = '';
   emailDraftKey = '';
   lastAppealDraft = '';
   byId('email-body').value = '';
@@ -7371,20 +7412,55 @@ function renderEmail(force = false) {
   const quote = state.active === 'pilot' && byId('email-purpose').value === 'quote';
   const firstYear = state.journey.kind === 'first-year' && state.journey.origin === track.campus;
   const focused = quote || firstYear ? null : pendingCourse(data, emailConfirmationCode);
-  const draft = quote ? quoteDraft()
+  let draft = quote ? quoteDraft()
     : firstYear ? firstYearDraft(track) : transferDraft(track, stats.selected, matches, focused);
-  const context = JSON.stringify([hubProfiles.language, state.active, state.journey, quote, focused?.code, draft.subject, draft.body]);
-  if (force) emailDraftEdits.delete(context);
-  if (force || context !== emailDraftKey) {
+  const latestQuestion = currentThread().messages.slice().reverse()
+    .find(message => message.type === 'user' && CreditPathEmail.topic(message.text))?.text ?? '';
+  const rawPrompt = byId('email-prompt').value;
+  const prompt = CreditPathPrivacy.blocked(rawPrompt) ? '' : CreditPathPrivacy.redact(rawPrompt, 360);
+  const request = CreditPathEmail.request(prompt || CreditPathPrivacy.redact(latestQuestion, 360), hubProfiles.language);
+  const destination = quote || focused ? null : CreditPathKnowledge.retrieve(request.text, [], advisorDirectory).namedTarget;
+  const differentCollege = destination && !CreditPathKnowledge.institutions(track.school, advisorDirectory).includes(destination);
+  const topic = CreditPathEmail.topic(request.text);
+  let polishableQuestion;
+  if (!quote && !focused && (prompt || topic)) {
+    const wording = CreditPathEmail.words(topic, request.language);
+    const exactQuestion = CreditPathEmail.exactQuestion(request.text);
+    const question = exactQuestion || wording?.question || request.text;
+    if (wording && !exactQuestion) polishableQuestion = question;
+    if (differentCollege) {
+      draft = {
+        to: '',
+        subject: wording?.subject ?? t('draftAdvisorEmail'),
+        body: [uiText('Hello {0} advising team,', [destination.name]), question,
+          uiText('Thank you,'), uiText('[Your name]')].filter(Boolean).join('\n\n'),
+      };
+    } else if (question) {
+      if (wording) draft.subject = wording.subject;
+      const paragraphs = draft.body.split('\n\n');
+      paragraphs.splice(-2, 0, question);
+      draft.body = paragraphs.join('\n\n');
+    }
+  }
+  const context = JSON.stringify([state.active, state.journey, quote, focused?.code, prompt, prompt ? '' : topic]);
+  if (force && emailDraftEdits.has(emailDraftKey) && !window.confirm(uiText('Replace your edited email draft?'))) return;
+  if (force) {
+    emailDraftEdits.delete(emailDraftKey);
+    emailDraftEdits.delete(context);
+  }
+  if (force || context !== emailDraftKey || !emailDraftEdits.has(context)) {
     const editable = emailDraftEdits.get(context) ?? draft;
     byId('email-recipient').dataset.address = draft.to;
-    byId('email-recipient').textContent = draft.to || track.contactLabel;
+    byId('email-recipient').textContent = draft.to || (destination ? destination.name : track.contactLabel);
     byId('email-subject').value = editable.subject;
     byId('email-body').value = editable.body;
     byId('email-feedback').textContent = '';
     emailDraftKey = context;
   }
   updateMailLink();
+  if (force && polishableQuestion && liveAdvisorEnabled) {
+    polishEmail(topic, request.language, context, draft.body, polishableQuestion);
+  }
   if (quote) {
     byId('email-aside').innerHTML = `<h3>Compare the same certificates</h3><p>Ask for the standalone price through commercial certification. Enter the quote in Cost comparison to compare the two routes.</p><p>${sourceLink('heritage')}</p>`;
     return;
@@ -7394,6 +7470,26 @@ function renderEmail(force = false) {
     : focused ? ['Confirm ' + focused.code, 'The draft asks how this course would count toward your chosen program.']
     : ['Ask about credits that need review', 'Include course codes and ask which degree requirement each course fulfills.'];
   byId('email-aside').innerHTML = `<h3>${escapeHtml(heading)}</h3><p>${tip}</p><p>${sourceLink(track.contactSource)}</p>`;
+}
+
+async function polishEmail(topic, language, key, body, question) {
+  const profile = hubProfiles.active;
+  try {
+    const response = await fetch('/api/advisor', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task: 'email', topic, language, consent: true }),
+      signal: AbortSignal.timeout(22000),
+    });
+    if (!response.ok) return;
+    const polished = CreditPathEmail.polish((await response.json()).reply);
+    if (!polished || !liveAdvisorEnabled || profile !== hubProfiles.active || activeTab !== 'email' ||
+        emailDraftKey !== key || emailDraftEdits.has(key) || byId('email-body').value !== body) return;
+    byId('email-body').value = body.split('\n\n').map(part => part === question ? polished : part).join('\n\n');
+    emailDraftEdits.set(key, { subject: byId('email-subject').value, body: byId('email-body').value });
+    updateMailLink();
+  } catch {
+    // The local draft remains available if the request fails.
+  }
 }
 
 async function copyEmail() {
@@ -7433,6 +7529,11 @@ async function copyEmail() {
 
 byId('email-purpose').addEventListener('change', () => renderEmail());
 byId('refresh-email').addEventListener('click', () => renderEmail(true));
+byId('email-prompt').addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  renderEmail(true);
+});
 byId('copy-email').addEventListener('click', copyEmail);
 for (const id of ['email-subject', 'email-body']) {
   byId(id).addEventListener('input', () => {
@@ -7489,7 +7590,10 @@ function cleanCourse(row) {
   return {
     code, name: code === 'CIS 200' && name === 'Introduction Systems and Technologies' ? CUNY.courses.get(code).title : name,
     credits: courseCredits(row.credits), grade,
+    ...Object.fromEntries(['term', 'year', 'attempted', 'earned'].filter(key =>
+      typeof row[key] === 'string' || Number.isFinite(row[key])).map(key => [key, row[key]])),
     progress: CUNY.failingGrades.has(grade) ? 'unsuccessful'
+      : ['I', 'INC'].includes(grade) ? 'in-progress'
       : Object.hasOwn(PROGRESS, row.progress) ? row.progress : 'unknown',
   };
 }
@@ -8243,7 +8347,8 @@ function showMessages(messages) {
     if (message.type === 'user' || message.mode === 'connected' || message.courseSections) {
       paragraph.dataset.originalContent = '';
     }
-    paragraph.textContent = message.prompt ? uiText(message.prompt) : message.courseSections
+    paragraph.dir = 'auto';
+    paragraph.textContent = message.courseSections
       ? message.courseSections.map(parts => parts.map(localizeUiProse).join('')).join('\n\n')
       : message.text;
     box.append(paragraph);
@@ -8256,6 +8361,14 @@ function showMessages(messages) {
     if (message.type === 'advisor' && index > 0) {
       const actions = document.createElement('div');
       actions.className = 'actions answer-navigation';
+      if (message.tool) {
+        const show = document.createElement('button');
+        show.type = 'button';
+        show.className = 'text-button';
+        show.textContent = uiText('Show me');
+        show.addEventListener('click', () => CreditPathNavigation.show(message.tool, toolEnvironment()));
+        actions.append(show);
+      }
       if (message.tab) {
         const link = document.createElement('button');
         link.type = 'button';
@@ -8310,20 +8423,6 @@ function renderAdvisor() {
   showMessages([chatIntroduction(data), ...messages]);
   renderThreadList();
   renderAdvisorMode();
-  const pending = matches.find(course => course.status === 'pending' && !course.coveredBy);
-  const sampleCourse = pending?.code ?? matches[0]?.code ?? (track.academy && supportsBmccRoute() ? 'ACC 122' : '');
-  const prompts = [
-    sampleCourse ? 'How does ' + sampleCourse + ' count?' : 'Which credits need review?',
-    'What should I take next semester?',
-    'What would my plan cost?',
-    'What financial aid can I explore?',
-    'How do I check my FAFSA status?',
-    'How do I prepare a SAP appeal?',
-  ];
-  const usedPrompts = new Set(messages.filter(message => message.type === 'user' && message.prompt).map(message => message.prompt));
-  byId('chat-prompts').innerHTML = prompts.filter(question => !usedPrompts.has(question)).map(question =>
-    `<button type="button" class="button secondary" data-advisor-prompt="${escapeHtml(question)}" ${advisorRequest ? 'disabled' : ''}>${escapeHtml(uiText(question))}</button>`
-  ).join('');
   byId('chat-form').querySelector('button[type=submit]').disabled = !!advisorRequest;
   byId('advisor-context').innerHTML = `<h3>Your current plan</h3><dl>
     <div><dt>College route</dt><dd>${origin === track.short ? track.short : origin + ' → ' + track.short}</dd></div>
@@ -8441,13 +8540,6 @@ byId('chat-form').addEventListener('submit', event => {
   event.preventDefault();
   handleAdvisorQuestion(byId('chat-question').value);
 });
-byId('chat-prompts').addEventListener('click', event => {
-  const prompt = event.target.closest('[data-advisor-prompt]')?.dataset.advisorPrompt;
-  if (prompt) handleAdvisorQuestion(uiText(prompt), prompt);
-});
-
-
-
 const creditPathReaderAssets = Object.create(null);
 
 function assetBytes(encoded) {
@@ -8590,26 +8682,22 @@ async function startPdf() {
   }
 }
 
-function pdfTextLines(items) {
+function pdfTextLines(items, viewport) {
+  const entries = items.filter(item => typeof item.str === 'string' && item.str.trim()).map(item => {
+    const [x, y] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+    return { ...item, x, y };
+  }).sort((a, b) => a.y - b.y || a.x - b.x);
   const lines = [];
-  let row = [];
-  let lastY = null;
-  for (const item of items) {
-    if (!('str' in item)) continue;
-    const y = item.transform[5];
-    if (lastY !== null && Math.abs(y - lastY) > 2 && row.length) {
-      lines.push(row.join(' '));
-      row = [];
-    }
-    if (item.str.trim()) row.push(item.str.trim());
-    if (item.hasEOL && row.length) {
-      lines.push(row.join(' '));
-      row = [];
-    }
-    lastY = y;
+  for (const item of entries) {
+    const previous = lines.at(-1);
+    if (previous && Math.abs(previous[0].y - item.y) <= 3) previous.push(item);
+    else lines.push([item]);
   }
-  if (row.length) lines.push(row.join(' '));
-  return lines.join('\n');
+  return lines.map(line => line.sort((a, b) => a.x - b.x).map((item, index) => {
+    const previous = line[index - 1];
+    const gap = previous && item.x - previous.x - previous.width;
+    return (index === 0 ? '' : gap > Math.max(9, item.height * .8) ? '\t' : ' ') + item.str.trim();
+  }).join('')).join('\n');
 }
 
 async function readPdf(file) {
@@ -8617,89 +8705,59 @@ async function readPdf(file) {
   const loading = pdf.getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
     isEvalSupported: false, useSystemFonts: true, enableXfa: false, useWorkerFetch: false,
+    maxImageSize: 16_000_000,
   });
   const all = [];
+  const unreadable = [];
+  let context;
   try {
     const documentPdf = await loading.promise;
     const maxPages = 20;
     for (let pageNo = 1; pageNo <= Math.min(documentPdf.numPages, maxPages); pageNo += 1) {
-      const page = await documentPdf.getPage(pageNo);
-      const { items } = await page.getTextContent();
-      let courses = parseCourses(pdfTextLines(items));
-      if (!courses.length) {
-        const canvas = document.createElement('canvas');
-        const natural = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(2, 3200 / Math.max(natural.width, natural.height)) });
-        canvas.width = Math.ceil(viewport.width);
-        canvas.height = Math.ceil(viewport.height);
-        await page.render({ canvas, viewport }).promise;
-        const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (image) courses = parseCourses(await scanImage(image));
+      let page;
+      try {
+        page = await documentPdf.getPage(pageNo);
+        const { items } = await page.getTextContent();
+        let result = parseCourses(pdfTextLines(items, page.getViewport({ scale: 1 })), context);
+        if (!result.courses.length) {
+          const canvas = document.createElement('canvas');
+          const natural = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: Math.min(2, 3200 / Math.max(natural.width, natural.height)) });
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          await page.render({ canvas, viewport }).promise;
+          const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          if (image) result = parseCourses(await scanImage(image), context, true);
+          if (!result.courses.length) unreadable.push(pageNo);
+        }
+        all.push(...result.courses);
+        context = result.context;
+      } catch (error) {
+        if (error.message === 'transcript-college') throw error;
+        unreadable.push(pageNo);
+        context = undefined;
+      } finally {
+        page?.cleanup();
       }
-      all.push(...courses);
-      page.cleanup();
     }
-    return { courses: all, partial: documentPdf.numPages > maxPages };
+    return { courses: all, unreadable, partial: documentPdf.numPages > maxPages };
   } finally {
     await loading.destroy();
   }
 }
 
-const STATUS_TEXT = {
-  unsuccessful: /\b(?:not completed|withdrawn|failed|no credit|W|WD|WU|F|NC)\b/i,
-  'in-progress': /\b(?:in[\s-]*progress|in[\s-]*process|currently enrolled|IP|IPR|REG)\b/i,
-  planned: /\b(?:planned|registered for future term)\b/i,
-  completed: /\b(?:completed?|passed|earned|transferred)\b/i,
-};
-const LETTER_GRADE = /(?:^|\s)(A[+-]?|B[+-]?|C[+-]?|D[+-]?|P|CR|TR|T[A-D][+-]?)(?=\s+(?:\(?\s*[0-9]{1,2}(?:\.[0-9]{1,2})?\b|\b(?:fall|spring|summer|winter)\b)|\s*$)/;
-const TERM_TEXT = /\b(?:fall|spring|summer|winter)\s+(?:19|20)\d{2}\b/i;
-
-function parseCourseDetails(tail) {
-  let text = tail.replace(/^(?:[\s:|·–—-])+/, '').trim();
-  text = text.replace(TERM_TEXT, '').trim();
-  const status = Object.entries(STATUS_TEXT).find(([, regex]) => {
-    const match = regex.exec(text);
-    return match && (match[0].length > 3 || match.index > 0 && /^\s*(?:[0-9(]|$)/.test(text.slice(match.index + match[0].length)));
+function parseCourses(text, context, ocr = false) {
+  const heading = text.split(/\r?\n/).slice(0, 10).map(line => line.trim()
+    .replace(/^(?:institution|college|university|school)\s*:\s*/i, '').toLowerCase());
+  const institution = Object.entries(COLLEGES).find(([key, college]) => key !== 'other' &&
+    heading.some(line => line === college.name.toLowerCase() || line === college.short.toLowerCase()));
+  if (institution && institution[0] !== state.transfer.campus) throw new Error('transcript-college');
+  const result = CreditPathTranscript.parse(text, {
+    context, ocr,
+    normalizeCode: courseCode,
+    knownCode: code => state.transfer.campus === 'bmcc' && CUNY.courses.has(code),
   });
-  const grade = LETTER_GRADE.exec(text);
-  const explicit = /(?:\bcredits?\s*[:=]?\s*(\d{1,2}(?:\.\d{1,2})?)\b|\b(\d{1,2}(?:\.\d{1,2})?)\s*(?:credits?|crs?\.?)\b)/i.exec(text);
-  const trailing = /(?:^|\s|\()(\d{1,2}(?:\.\d{1,2})?)\)?\s*$/.exec(status ? text.replace(status[1], '').trim() : text);
-  const creditAtStart = /^(\d{1,2}(?:\.\d{1,2})?)\s+(?=[a-z])/i.exec(text);
-  const credits = courseCredits(explicit?.[1] ?? explicit?.[2] ?? trailing?.[1] ?? creditAtStart?.[1]);
-  if (status) text = text.replace(status[1], '');
-  if (explicit) text = text.replace(explicit[0], '');
-  if (grade) text = text.replace(grade[0], '');
-  if (!explicit && trailing) text = text.replace(trailing[0], '');
-  if (!explicit && creditAtStart) text = text.replace(creditAtStart[0], '');
-  text = text.replace(/[\s:|·–—,;()[\]-]+$/g, '').replace(/\s+/g, ' ').trim();
-  return { credits, progress: status?.[0] ?? (grade ? 'completed' : 'unknown'), grade: grade?.[1] ?? '', name: text };
-}
-
-function parseCourses(text) {
-  return text.split(/\r?\n/).flatMap(line => {
-    const matches = Array.from(line.matchAll(CODE_PATTERN)).filter(match => courseCode(match[0]));
-    return matches.map((match, index) => {
-      const tail = line.slice(match.index + match[0].length, matches[index + 1]?.index);
-      return cleanCourse({ code: match[0], ...parseCourseDetails(tail) });
-    });
-  }).filter(Boolean);
-}
-
-function addExtracted(rows, courses) {
-  let added = 0;
-  const existing = new Set(rows.map(row => courseCode(row.code)));
-  for (const course of courses) {
-    if (rows.length >= MAX_COURSES) break;
-    if (existing.has(course.code)) continue;
-    const registered = state.transfer.campus === 'bmcc'
-      ? Object.values(BMCC_COURSES).find(known => known.code === course.code) : null;
-    const shortTitle = registered?.name.replace(/\s[IVX]+$/, '');
-    const useCatalogName = registered && (!course.name || course.name.toLowerCase() === shortTitle.toLowerCase());
-    rows.push(useCatalogName ? { ...course, name: registered.name } : course);
-    existing.add(course.code);
-    added += 1;
-  }
-  return added;
+  return { ...result, courses: result.courses.map(cleanCourse).filter(Boolean) };
 }
 
 const sampleButton = byId('sample-screenshot');
@@ -8717,12 +8775,14 @@ function setImportBusy(busy) {
 async function importFiles(files) {
   if (busyImport || !files.length) return;
   const campus = state.transfer.campus;
+  const originalRows = new Map(literalRows().map(row => [row, { ...row }]));
   setImportBusy(true);
   const imported = [];
   let limit = false;
   let failed = 0;
+  const warnings = [];
   try {
-    for (const [index, file] of files.entries()) {
+    for (const [index, file] of files.slice(0, 12).entries()) {
       setFeedback('import-feedback', `Reading file ${index + 1} of ${files.length}…`);
       try {
         if (file.size > 20 * 1024 * 1024) throw new Error('File exceeds the import size limit.');
@@ -8731,32 +8791,20 @@ async function importFiles(files) {
           const result = await readPdf(file);
           imported.push(...result.courses);
           limit ||= result.partial;
+          if (result.unreadable.length) warnings.push(uiText('Could not read course rows on PDF pages {0}.', [result.unreadable.join(', ')]));
         } else if (['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name)) {
-          imported.push(...parseCourses(await scanImage(await imageForScanning(file))));
+          imported.push(...parseCourses(await scanImage(await imageForScanning(file)), undefined, true).courses);
         } else {
           throw new Error('Unsupported file type.');
         }
       } catch (error) {
-        console.warn('Course import failed.', error);
-        failed += 1;
+        if (error.message === 'transcript-college') warnings.push(uiText('The transcript names a different college. Select that college before importing.'));
+        else failed += 1;
       }
     }
-    const byCode = new Map();
-    for (const course of imported) {
-      const previous = byCode.get(course.code);
-      byCode.set(course.code, previous ? {
-        ...previous, name: previous.name || course.name,
-        credits: previous.credits ?? course.credits, grade: previous.grade || course.grade,
-        progress: previous.progress === 'unknown' ? course.progress : previous.progress,
-      } : course);
-    }
-    const unique = [...byCode.values()];
     const rows = literalRows();
-    const existing = new Set(rows.map(course => courseCode(course.code)));
-    const newCount = unique.filter(course => !existing.has(course.code)).length;
-    const added = addExtracted(rows, unique);
-    const duplicateCount = imported.length - newCount;
-    if (added) {
+    const { added, updated, duplicates, conflicts, limited } = CreditPathTranscript.merge(rows, imported, courseCode, MAX_COURSES, originalRows);
+    if (added || updated) {
       dirtyDrafts.add(campus);
       setFeedback('destination-feedback');
       renderTransferReview();
@@ -8764,12 +8812,14 @@ async function importFiles(files) {
 
     const messages = [];
     if (added) messages.push(`Found ${added} course${added === 1 ? '' : 's'}. Review the details and select “Use these courses.”`);
-    if (duplicateCount) messages.push('Repeated course codes were skipped.');
+    if (duplicates) messages.push('Repeated transcript entries were skipped.');
+    if (conflicts) messages.push('Review multiple attempts and keep one entry per course code before saving.');
+    if (files.length > 12) messages.push('The first 12 files were checked.');
     if (failed) messages.push(`${failed} file${failed === 1 ? ' couldn’t' : 's couldn’t'} be read. Try a clear JPG, PNG, WebP, or PDF under 20 MB.`);
     if (limit) messages.push('The first 20 pages of each PDF were checked.');
-    if (added < newCount) messages.push(`This college’s list holds up to ${MAX_COURSES} courses.`);
-    if (!unique.length && !failed) messages.push('No course codes found. Try a screenshot with the course rows in view, or add them manually.');
-    setFeedback('import-feedback', messages, failed || !unique.length ? 'warning' : 'success');
+    if (limited) messages.push(`This college’s list holds up to ${MAX_COURSES} courses.`);
+    if (!imported.length && !failed) messages.push('No course codes found. Try a screenshot with the course rows in view, or add them manually.');
+    setFeedback('import-feedback', [...messages, ...warnings], failed || warnings.length || conflicts || !imported.length ? 'warning' : 'success');
   } finally {
     setImportBusy(false);
   }
@@ -8781,9 +8831,29 @@ picker.addEventListener('change', () => {
   picker.value = '';
   importFiles(files);
 });
+async function loadTranscriptSample(name) {
+  const campus = state.transfer.campus;
+  const profile = hubProfiles.active;
+  try {
+    const response = await fetch('transcript/samples/' + encodeURIComponent(name));
+    if (!response.ok) throw new Error('Sample unavailable');
+    const blob = await response.blob();
+    if (state.transfer.campus === campus && hubProfiles.active === profile) {
+      await importFiles([new File([blob], name, { type: blob.type })]);
+    }
+  } catch {
+    setFeedback('import-feedback', 'Sample unavailable. Choose a local file to continue.', 'warning');
+  }
+}
+
 sampleButton.addEventListener('click', () => {
   if (busyImport) return;
   if (state.transfer.campus !== 'bmcc') selectCampus('bmcc');
+  const choice = byId('transcript-sample').value;
+  if (choice) {
+    loadTranscriptSample(choice);
+    return;
+  }
   const file = new File([assetBytes(byId('asset-sample').textContent.trim())],
     'Sample BMCC course list.png', { type: 'image/png' });
   importFiles([file]);
@@ -8806,10 +8876,61 @@ function refreshPlannerInputs() {
   renderTransferReview();
 }
 
+let advisorDirectory = CreditPathKnowledge.makeDirectory(null);
+if (location.protocol !== 'file:') {
+  fetch('advisor/institutions.json', { signal: AbortSignal.timeout(4000) })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => { advisorDirectory = CreditPathKnowledge.makeDirectory(data); })
+    .catch(() => {});
+}
+
+function toolEnvironment() {
+  return {
+    doc: document, language: hubProfiles.language, workflow: state.journey.kind,
+    translate: uiText, canOpen: tab => NAV_LINKS.has(tab), openPage: openTab,
+    openDialog: name => {
+      const trigger = { profiles: 'profile-button', 'plan-file': 'plan-file-button' }[name];
+      if (!trigger) return false;
+      byId(trigger).click();
+      return true;
+    },
+  };
+}
+
+function toolViews() {
+  return [...NAV_LINKS.keys()].map(page => ({ page, label: navTitle(page) }));
+}
+
+function renderToolFinder() {
+  const query = byId('tool-search').value.trim();
+  const results = byId('tool-results');
+  results.replaceChildren();
+  if (!query) return;
+  for (const result of CreditPathDiscovery.find(query, toolEnvironment(), toolViews())) {
+    const row = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'text-button';
+    button.textContent = result.label;
+    button.addEventListener('click', () => {
+      if (!result.id || !CreditPathNavigation.show(result.id, toolEnvironment())) openTab(result.page);
+    });
+    row.append(button);
+    results.append(row);
+  }
+  if (!results.children.length) {
+    const empty = document.createElement('li');
+    empty.textContent = uiText('No matching tools.');
+    results.append(empty);
+  }
+}
+
+byId('tool-search').addEventListener('input', renderToolFinder);
 setupCunyLookup();
 refreshPlannerInputs();
 startHub();
-renderWorkspace(tabFromLocation());
+const workspaceRouter = CreditPathRouter.create(window, ROUTE_TABS, SAMPLE_VIEWS[SAMPLE_PLAN] ?? 'overview', showTab);
+renderWorkspace(workspaceRouter.start() ?? SAMPLE_VIEWS[SAMPLE_PLAN] ?? 'overview');
 </script>
 </body>
 </html>
