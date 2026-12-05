@@ -1,4 +1,5 @@
 const ADVISOR_PATH = '/api/advisor';
+const EVALUATION_PATH = '/api/credential-evaluations';
 const OPENAI_RESPONSES = 'https://api.openai.com/v1/responses';
 const MODEL = 'gpt-6-luna';
 const MAX_BODY_BYTES = 16_384;
@@ -210,10 +211,172 @@ function pageAsset(request, body, contentType, cacheControl) {
   });
 }
 
+const EVALUATION_REFRESH_MS = 86_400_000;
+const EVALUATION_BOT = 'CreditPath';
+const evaluationSource = new URL(CREDENTIAL_EVALUATION_DATA.source);
+const evaluationCompanies = new Map(CREDENTIAL_EVALUATION_DATA.agencies.map(company => [
+  company.directoryHost ?? new URL(company.website).hostname.replace(/^www\./, ''),
+  company,
+]));
+const evaluationCache = {
+  nextCheckAt: 0,
+  entry: { verifiedAt: Date.parse(CREDENTIAL_EVALUATION_DATA.verifiedAt), agencies: null },
+};
+
+function robotsAllowsEvaluation(robots) {
+  const groups = [];
+  let group;
+  for (const line of robots.split(/\r?\n/)) {
+    const match = /^\s*([\w-]+)\s*:\s*([^#]*)/.exec(line);
+    if (!match) continue;
+    const directive = match[1].toLowerCase();
+    const value = match[2].trim();
+    if (directive === 'user-agent') {
+      if (!group || group.hasRules) {
+        group = { agents: [], rules: [], hasRules: false };
+        groups.push(group);
+      }
+      group.agents.push(value.toLowerCase());
+    } else if (group && (directive === 'allow' || directive === 'disallow')) {
+      group.hasRules = true;
+      if (value.startsWith('/')) group.rules.push([directive, value]);
+    }
+  }
+
+  if (!groups.length && robots.split(/\r?\n/).some(line => !/^\s*(?:#|sitemap\s*:|$)/i.test(line))) return false;
+  const specific = groups.filter(group => group.agents.includes(EVALUATION_BOT.toLowerCase()));
+  const matching = specific.length ? specific : groups.filter(group => group.agents.includes('*'));
+  let bestLength = -1;
+  let allowed = true;
+  for (const [directive, path] of matching.flatMap(group => group.rules)) {
+    const decoded = path.replace(/%[0-9a-f]{2}/gi, encoded => {
+      const char = String.fromCharCode(Number.parseInt(encoded.slice(1), 16));
+      return /[\w.~-]/.test(char) ? char : encoded.toUpperCase();
+    });
+    const anchored = decoded.endsWith('$');
+    const pattern = anchored ? decoded.slice(0, -1) : decoded;
+    const escaped = pattern.split('*').map(part => part.replace(/[|\\{}()[\]^$+?.]/g, '\\$&')).join('.*');
+    const length = pattern.replaceAll('*', '').length;
+    if (length < bestLength || !new RegExp('^' + escaped + (anchored ? '$' : '')).test(evaluationSource.pathname)) continue;
+    if (length > bestLength || directive === 'allow') allowed = directive === 'allow';
+    bestLength = length;
+  }
+  return allowed;
+}
+
+function evaluationHtmlText(value) {
+  const entities = { amp: '&', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', rsquo: '’' };
+  return value.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (literal, code) => {
+    if (code[0] !== '#') return Object.hasOwn(entities, code) ? entities[code] : literal;
+    const point = /^#x/i.test(code) ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : literal;
+  });
+}
+
+function parseEvaluationAgencies(html) {
+  // Keep the two surrounding labels as boundaries so changes to the page fail closed.
+  const content = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  const start = /<div\b[^>]*\sid=["']\s*eval-services\s*["'][^>]*>/i.exec(content);
+  if (!start) return null;
+  const section = content.slice(start.index, start.index + 24_000);
+  const listing = /Students may consider the following outside evaluation agencies:\s*<\/p>\s*<ul\b[^>]*>([\s\S]*?)<\/ul>\s*<div\b[^>]*>\s*<strong>\s*Documents to request from the Evaluation Service:/i.exec(section);
+  if (!listing) return null;
+
+  const item = /<li\b[^>]*>\s*<a\b([^>]*)>([\s\S]*?)<\/a\s*>\s*<\/li\s*>/gi;
+  if (listing[1].replace(item, '').trim()) return null;
+  const agencies = new Map();
+  for (const [, attributes, caption] of listing[1].matchAll(item)) {
+    const href = /\shref\s*=\s*(["'])(.*?)\1/i.exec(attributes)?.[2];
+    let url;
+    try {
+      url = new URL(evaluationHtmlText(href ?? ''));
+    } catch {
+      return null;
+    }
+    const name = evaluationHtmlText(caption.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    if (url.username || url.password || !name || name.length > 180) return null;
+    const known = evaluationCompanies.has(url.hostname.replace(/^www\./, ''));
+    if (url.protocol !== 'https:' && !(known && url.protocol === 'http:')) return null;
+    if (url.protocol === 'http:') url.protocol = 'https:';
+    agencies.set(name.toLowerCase(), { name, url: url.href });
+  }
+  return agencies.size ? [...agencies.values()] : null;
+}
+
+function fetchEvaluationPage(url, accept) {
+  return fetch(url, {
+    redirect: 'manual',
+    headers: { Accept: accept, 'User-Agent': EVALUATION_BOT + '/1.0' },
+    signal: AbortSignal.timeout(6000),
+  });
+}
+
+async function retrieveEvaluationAgencies() {
+  const robots = await fetchEvaluationPage(new URL('/robots.txt', evaluationSource), 'text/plain');
+  // A denied, unavailable, or unrecognized policy cannot authorize a page request.
+  if (![404, 410].includes(robots.status) && (!robots.ok ||
+    !robots.headers.get('Content-Type')?.startsWith('text/plain') ||
+    !robotsAllowsEvaluation(await robots.text()))) return null;
+  const page = await fetchEvaluationPage(new URL(evaluationSource.pathname, evaluationSource), 'text/html');
+  if (!page.ok || !page.headers.get('Content-Type')?.includes('text/html')) return null;
+  return parseEvaluationAgencies(await page.text());
+}
+
+async function getEvaluationDirectory(db) {
+  const now = Date.now();
+  let claimed = false;
+  if (db) {
+    try {
+      const row = await db.prepare('SELECT verified_at, next_check_at, agencies FROM credential_evaluation_cache WHERE id = 1').first();
+      if (row?.verified_at > evaluationCache.entry.verifiedAt) {
+        const agencies = JSON.parse(row.agencies);
+        if (Array.isArray(agencies) && agencies.length) evaluationCache.entry = { verifiedAt: row.verified_at, agencies };
+      }
+      if ((row?.next_check_at ?? 0) > now || evaluationCache.nextCheckAt > now) return evaluationCache.entry;
+      // Reserve one daily attempt across Worker instances before contacting CUNY.
+      const lease = await db.prepare(`INSERT INTO credential_evaluation_cache (id, next_check_at) VALUES (1, ?1)
+        ON CONFLICT(id) DO UPDATE SET next_check_at = excluded.next_check_at
+        WHERE credential_evaluation_cache.next_check_at <= ?2 RETURNING id`).bind(now + EVALUATION_REFRESH_MS, now).first();
+      if (!lease) return evaluationCache.entry;
+      claimed = true;
+    } catch {
+      // The guest directory works with an isolate cache even before D1 is configured.
+    }
+  }
+
+  if (!claimed && evaluationCache.nextCheckAt > now) return evaluationCache.entry;
+  evaluationCache.nextCheckAt = now + EVALUATION_REFRESH_MS;
+  try {
+    const agencies = await retrieveEvaluationAgencies();
+    if (!agencies) return evaluationCache.entry;
+    const verifiedAt = Date.now();
+    evaluationCache.entry = { verifiedAt, agencies };
+    if (claimed) {
+      await db.prepare('UPDATE credential_evaluation_cache SET verified_at = ?1, agencies = ?2 WHERE id = 1 AND next_check_at = ?3')
+        .bind(verifiedAt, JSON.stringify(agencies), now + EVALUATION_REFRESH_MS).run();
+    }
+  } catch {
+    // Leave the last verified directory and its original date intact.
+  }
+  return evaluationCache.entry;
+}
+
+async function credentialEvaluations(request, env) {
+  if (request.method === 'HEAD') return pageAsset(request, null, 'application/json', 'no-store');
+  if (request.method !== 'GET') return json({ error: 'Method unavailable.' }, 405, { Allow: 'GET, HEAD' });
+  const entry = await getEvaluationDirectory(env.DB);
+  const agencies = entry.agencies ? entry.agencies.map(({ name, url }) => {
+    const details = evaluationCompanies.get(new URL(url).hostname.replace(/^www\./, ''));
+    return details ? { ...details, name } : { name, website: url };
+  }) : CREDENTIAL_EVALUATION_DATA.agencies;
+  return json({ source: evaluationSource.href, verifiedAt: new Date(entry.verifiedAt).toISOString(), agencies });
+}
+
 export default {
   async fetch(request, env = {}) {
     const { pathname } = new URL(request.url);
     if (pathname === ADVISOR_PATH) return advisor(request, env);
+    if (pathname === EVALUATION_PATH) return credentialEvaluations(request, env);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return json({ error: 'Method unavailable.' }, 405, { Allow: 'GET, HEAD' });
     }

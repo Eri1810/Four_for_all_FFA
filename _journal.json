@@ -8,6 +8,13 @@
       "when": 1796318900000,
       "tag": "0000_advisor_daily_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796454000000,
+      "tag": "0001_credential_evaluation_cache",
+      "breakpoints": true
     }
   ]
 }

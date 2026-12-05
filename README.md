@@ -1,21 +1,23 @@
-# CreditPath Demo 10
+# CreditPath Student Hub
 
-Preview the site locally from this directory.
+CreditPath is a multilingual college planning hub for New York City students. It includes college and transfer planning, semester cost comparisons, aid resources, an application checklist, and a built-in AI Advisor guide. Open **Plan files** to import or export a JSON plan or print a PDF summary.
 
-    python3 -m http.server 8000
+## Run locally
 
-Open http://localhost:8000 in a browser.
+Serve the repository root and open http://127.0.0.1:8000.
 
-The local site includes college and transfer planning, semester costs, aid resources, and the built-in AI Advisor guide. Open Plan files to import or export a JSON plan or print a PDF summary.
+    python3 -m http.server 8000 --bind 127.0.0.1
 
-For the hosted build, run `node build.mjs`. The output is `dist/server/index.js`. Connected AI uses a server-side API credential and the D1 binding in the hosting manifest. A separate deployment needs its own Site project ID.
+Keep the `workspace/`, `advisor/`, and `transcript/` directories with the root image and course reader files. Transcripts are processed in the browser. OCR uses English recognition data. The Advisor's New York college directory uses the historical 2024 IPEDS snapshot. Some Advisor answers and email drafts fall back to English.
 
-## EricaG integration
+## Build and test
 
-Serve the repository root for static hosting. Keep `workspace/`, `advisor/`, `transcript/`, and the root image and reader files together. Run `node build.mjs` for the hosted Worker. Connected AI requires an `OPENAI_API_KEY` server secret, a D1 binding named `DB`, and the existing `0000_advisor_daily_usage.sql` migration.
+Run `node build.mjs` to bundle the hosted Worker at `dist/server/index.js`. A separate Sites deployment needs its own project ID. Connected AI uses an `OPENAI_API_KEY` server secret and a D1 binding named `DB` with the `0000_advisor_daily_usage.sql` migration.
 
-Run the integration and transcript checks from the repository root.
+Run the integration, transcript, and credential directory tests with Node.js 24 or later.
 
-    node --test workspace/integration.test.mjs transcript/test.mjs
+    node --test workspace/integration.test.mjs transcript/test.mjs tests/credential-evaluations.test.mjs
 
-The language selector includes Arabic and German. Some redesigned prose, built-in Advisor answers, and localized drafts still fall back to English. The Advisor’s New York directory is the historical 2024 IPEDS snapshot. Transcript processing runs in the browser, and OCR uses English recognition data. Drafts are editable and can be copied or opened in an email app.
+## International Credential Evaluation
+
+Apply `0001_credential_evaluation_cache.sql` to the existing `DB` binding to retain the verified directory across Worker instances. The first directory request after each 24-hour window checks CUNY’s access policy and refreshes the undergraduate agency list when permitted. CUNY’s current robots.txt disallows general crawlers. The verified snapshot in `index.html` remains available and records the official agency pages for contact details and rush-service availability.
