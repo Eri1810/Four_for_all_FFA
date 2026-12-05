@@ -821,7 +821,7 @@ input:not([type="checkbox"]), textarea, select {
 .app-footer { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin: 28px 0 0; border-top: 1px solid var(--line); padding: 10px 0 13px; font-size: .82rem; color: var(--muted); }
 .app-footer .text-button { font-size: .82rem; }
 .hub-heading, #results > section > .section-header { margin-bottom: 20px; }
-#results > section:not(#overview-panel) > .section-header h2 { font-size: clamp(1.55rem, 2.7vw, 2.18rem); }
+#results > section:not(#overview-panel) > .section-header h2, .transfer-heading { font-size: clamp(1.55rem, 2.7vw, 2.18rem); }
 .college-deadlines { margin-top: 15px; padding-top: 13px; border-top: 1px solid #cfdfd4; flex: 1 1 100%; min-width: 0; }
 .application-banner { flex-wrap: wrap; }
 .college-deadlines h3, #semester-costs h3 { margin: 0 0 4px; font-size: 1.04rem; }
@@ -1044,6 +1044,46 @@ dialog::backdrop { background: #142e257a; }
 .credit-placement-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 20px; margin-block: 12px; }
 .credit-placement-list dt { font-weight: 680; }
 .credit-placement-list dd { margin: 0; color: var(--muted); }
+
+.transfer-heading { line-height: 1.2; letter-spacing: -.04em; }
+.transfer-tabs { gap: 8px; margin-bottom: 17px; }
+.transfer-tabs a {
+  display: grid; place-items: center; padding-inline: 14px; border-radius: 8px 8px 0 0;
+  line-height: 1.35; text-align: center; text-decoration: none; overflow-wrap: anywhere;
+}
+.transfer-tabs a:hover { background: #eef7f1; }
+.transfer-tabs a[aria-selected="true"] { border-bottom-color: var(--blue); background: #e2f0e6; color: var(--blue-hover); font-weight: 700; }
+.ap-checker { max-width: 760px; }
+.ap-checker .fields-grid { grid-template-columns: minmax(0, 2fr) minmax(80px, 1fr); margin-top: 14px; }
+.ap-modes .choice-group { max-width: 100%; flex-wrap: wrap; }
+.ap-modes { margin-bottom: 14px; }
+.ap-picker { position: relative; min-width: 0; }
+.ap-picker input { display: block; width: 100%; margin-top: 5px; }
+.ap-options { position: absolute; z-index: 3; top: 100%; inset-inline: 0; max-height: min(280px, 45vh); overflow: auto; margin: 4px 0 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 9px 24px #06143320; }
+.ap-option { padding: 8px 10px; border-radius: 5px; cursor: pointer; }
+.ap-option:hover, .ap-option[aria-selected="true"] { background: #edf2ff; }
+.ap-option strong, .ap-option small { display: block; }
+.ap-picker .help { margin-top: 5px; }
+.ap-checker button[type="submit"] { margin-top: 16px; }
+.ap-result, .ap-sources { margin-top: 14px; }
+.ap-result[data-outcome="unverified"] { border-color: #e7c48d; background: var(--amber-bg); }
+.ap-result[data-outcome="comparison"] { padding: 0; border: 0; background: transparent; }
+.ap-comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 12px; margin-top: 12px; }
+.ap-comparison-card { display: flex; flex-direction: column; gap: 8px; padding: 15px; }
+.ap-comparison-card h4 { margin: 0; font-size: 1rem; }
+.ap-comparison-card .actions { margin-top: auto; }
+.ap-comparison-card .ap-details { margin: 0; }
+.ap-result > .ap-details { margin-top: 7px; }
+.ap-details dt { font-weight: 680; }
+.ap-details dd { margin: 0 0 6px; }
+.ap-result .actions { font-size: .875rem; }
+.ap-sources a { margin-inline-end: 12px; display: inline-block; }
+
+@media (max-width: 560px) {
+  .transfer-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-checker .fields-grid { grid-template-columns: 1fr; }
+  .ap-checker button[type="submit"] { width: 100%; }
+}
 .plan-math { margin: 0 0 16px; padding: 13px 16px; }
 .plan-math span { display: block; }
 .verification { display: inline-block; padding: 3px 8px; border-radius: 5px; background: #ecf4ee; color: #28533e; font-size: .82rem; font-weight: 650; }
@@ -1245,77 +1285,131 @@ dialog::backdrop { background: #142e257a; }
               <h3>Your route</h3>
               <div id="first-year-route"></div>
               <div id="first-year-application" class="application-handoff" hidden></div>
+              <a class="text-button" href="#/transfer-credits/ap-credit-checker" data-open-tab="ap-credit" data-i18n="apCredit">AP Credit Checker</a>
             </aside>
           </div>
         </section>
 
-        <section id="transfer-panel" hidden>
+        <section id="transfer-panel" aria-labelledby="transfer-heading" hidden>
           <div class="section-header">
-            <div>
-              <h2>Bring your college credits</h2>
-              <p class="muted">Add the classes you’ve taken and see how they could fit at your next college.</p>
-            </div>
+            <h1 id="transfer-heading" class="transfer-heading" data-i18n="transfer">Transfer credits</h1>
           </div>
-          <div class="content-grid transfer-grid">
-            <section class="panel setup-panel" aria-labelledby="add-courses-title">
-                <h3 id="add-courses-title">Add your courses</h3>
-                <label class="field campus-field">Current college
-                  <select id="current-college"></select>
-                </label>
-                <div class="upload-zone" id="upload-zone">
-                  <span class="upload-icon" aria-hidden="true"></span>
-                  <div class="upload-text">
-                    <strong>Upload screenshots or a PDF</strong>
-                    <p class="help">Course list, degree audit, or transcript · JPG, PNG, WebP, PDF</p>
-                  </div>
-                  <input id="course-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,application/pdf,.pdf" multiple hidden>
-                  <button class="button primary" type="button" id="pick-course-files">Choose files</button>
-                </div>
-                <div class="actions import-actions">
-                  <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
-                  <button type="button" class="text-button" id="manual-course">Add a course manually</button>
-                  <button type="button" class="text-button" id="jump-course-review" aria-controls="course-review" hidden>Review courses</button>
-                </div>
-                <p class="help">Your browser reads the uploaded file. Select “Use these courses” after checking the details.</p>
-                <p class="form-feedback" id="import-feedback" role="status" aria-live="polite"></p>
-              </section>
-            <form class="panel setup-panel destination-panel" id="transfer-destination">
-              <h3>Transfer destination</h3>
-              <p class="help" id="transfer-review-summary"></p>
-              <label class="field" id="transfer-associate-field" hidden>Associate degree to complete first (optional)
-                <select id="transfer-associate"></select>
-              </label>
-              <label class="field">Target college <select id="transfer-school"></select></label>
-              <label class="field">Target major <select id="transfer-major"></select></label>
-              <button class="button primary" type="submit">Build transfer plan</button>
-              <p class="form-feedback" id="destination-feedback" role="status" aria-live="polite"></p>
-              <p class="help" id="destination-coverage"></p>
-              <div id="transfer-application" class="application-handoff" hidden></div>
-            </form>
+          <div class="tabs transfer-tabs" id="transfer-tabs" role="tablist" aria-labelledby="transfer-heading">
+            <a id="transfer-college-tab" href="#/transfer-credits" data-open-tab="transfer" role="tab" aria-controls="college-transfer-panel" aria-selected="true" data-i18n="collegeTransfer">College Transfer Credits</a>
+            <a id="transfer-ap-tab" href="#/transfer-credits/ap-credit-checker" data-open-tab="ap-credit" role="tab" aria-controls="ap-credit-panel" aria-selected="false" tabindex="-1" data-i18n="apCredit">AP Credit Checker</a>
           </div>
-          <section class="panel setup-panel" id="course-review" aria-labelledby="course-review-title" hidden>
-            <div class="compact-heading">
-              <h3 id="course-review-title" tabindex="-1">Review your courses</h3>
-              <span class="status neutral" id="review-count"></span>
-            </div>
-            <p class="help">Check the codes, credits, status, and grades. Some transfer rules depend on the grade.</p>
-            <form id="review-form">
-              <div id="review-rows" class="review-rows"></div>
-              <div class="actions">
-                <button class="button primary" type="submit" id="save-courses">Use these courses</button>
-                <button class="button secondary" type="button" id="add-review-row">Add another course</button>
+
+          <section id="college-transfer-panel" role="tabpanel" aria-labelledby="transfer-college-tab" tabindex="0">
+            <div class="section-header">
+              <div>
+                <h2>Bring your college credits</h2>
+                <p class="muted">Add the classes you’ve taken and see how they could fit at your next college.</p>
               </div>
-            </form>
-          </section>
-          <details class="panel cuny-lookup" id="cuny-lookup">
-            <summary>Browse published BMCC transfer rules</summary>
-            <div class="fields-grid">
-              <label class="field">BMCC course <select id="cuny-lookup-course"></select></label>
-              <label class="field">Receiving college <select id="cuny-lookup-campus"></select></label>
             </div>
-            <p class="help" id="cuny-rule-count" role="status"></p>
-            <div class="lookup-results" id="cuny-rule-list" tabindex="0" aria-label="CUNY rule results"></div>
-          </details>
+            <div class="content-grid transfer-grid">
+              <section class="panel setup-panel" aria-labelledby="add-courses-title">
+                  <h3 id="add-courses-title">Add your courses</h3>
+                  <label class="field campus-field">Current college
+                    <select id="current-college"></select>
+                  </label>
+                  <div class="upload-zone" id="upload-zone">
+                    <span class="upload-icon" aria-hidden="true"></span>
+                    <div class="upload-text">
+                      <strong>Upload screenshots or a PDF</strong>
+                      <p class="help">Course list, degree audit, or transcript · JPG, PNG, WebP, PDF</p>
+                    </div>
+                    <input id="course-files" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,application/pdf,.pdf" multiple hidden>
+                    <button class="button primary" type="button" id="pick-course-files">Choose files</button>
+                  </div>
+                  <div class="actions import-actions">
+                    <button type="button" class="text-button" id="sample-screenshot">Try a sample screenshot</button>
+                    <button type="button" class="text-button" id="manual-course">Add a course manually</button>
+                    <button type="button" class="text-button" id="jump-course-review" aria-controls="course-review" hidden>Review courses</button>
+                  </div>
+                  <p class="help">Your browser reads the uploaded file. Select “Use these courses” after checking the details.</p>
+                  <p class="form-feedback" id="import-feedback" role="status" aria-live="polite"></p>
+                </section>
+              <form class="panel setup-panel destination-panel" id="transfer-destination">
+                <h3>Transfer destination</h3>
+                <p class="help" id="transfer-review-summary"></p>
+                <label class="field" id="transfer-associate-field" hidden>Associate degree to complete first (optional)
+                  <select id="transfer-associate"></select>
+                </label>
+                <label class="field">Target college <select id="transfer-school"></select></label>
+                <label class="field">Target major <select id="transfer-major"></select></label>
+                <button class="button primary" type="submit">Build transfer plan</button>
+                <p class="form-feedback" id="destination-feedback" role="status" aria-live="polite"></p>
+                <p class="help" id="destination-coverage"></p>
+                <div id="transfer-application" class="application-handoff" hidden></div>
+              </form>
+            </div>
+            <section class="panel setup-panel" id="course-review" aria-labelledby="course-review-title" hidden>
+              <div class="compact-heading">
+                <h3 id="course-review-title" tabindex="-1">Review your courses</h3>
+                <span class="status neutral" id="review-count"></span>
+              </div>
+              <p class="help">Check the codes, credits, status, and grades. Some transfer rules depend on the grade.</p>
+              <form id="review-form">
+                <div id="review-rows" class="review-rows"></div>
+                <div class="actions">
+                  <button class="button primary" type="submit" id="save-courses">Use these courses</button>
+                  <button class="button secondary" type="button" id="add-review-row">Add another course</button>
+                </div>
+              </form>
+            </section>
+            <details class="panel cuny-lookup" id="cuny-lookup">
+              <summary>Browse published BMCC transfer rules</summary>
+              <div class="fields-grid">
+                <label class="field">BMCC course <select id="cuny-lookup-course"></select></label>
+                <label class="field">Receiving college <select id="cuny-lookup-campus"></select></label>
+              </div>
+              <p class="help" id="cuny-rule-count" role="status"></p>
+              <div class="lookup-results" id="cuny-rule-list" tabindex="0" aria-label="CUNY rule results"></div>
+            </details>
+          </section>
+
+          <section id="ap-credit-panel" role="tabpanel" aria-labelledby="transfer-ap-tab" tabindex="0" hidden>
+            <div class="section-header">
+              <div>
+                <h2 id="ap-credit-heading" data-i18n="apCredit">AP Credit Checker</h2>
+                <p class="muted">See how a NYC college may count your AP score.</p>
+              </div>
+            </div>
+            <div class="ap-checker">
+              <form class="panel" id="ap-credit-form">
+                <fieldset class="choice-fieldset ap-modes" id="ap-modes">
+                  <legend class="sr-only">AP credit lookup</legend>
+                  <div class="choice-group">
+                    <label><input type="radio" name="ap-mode" value="college" checked><span>Check one college</span></label>
+                    <label><input type="radio" name="ap-mode" value="compare" id="ap-compare-mode"><span>Compare NYC Colleges</span></label>
+                  </div>
+                </fieldset>
+                <div class="ap-picker" id="ap-school-picker">
+                  <label class="field" for="ap-school">College or University</label>
+                  <input id="ap-school" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ap-school-options" aria-describedby="ap-school-help" autocomplete="off" spellcheck="false" placeholder="Search by school, campus, or borough" required>
+                  <ul class="ap-options" id="ap-school-options" role="listbox" aria-label="NYC colleges and campuses" hidden></ul>
+                  <p class="help" id="ap-school-help"></p>
+                  <p class="help" id="ap-school-empty" hidden>No matching NYC colleges or campuses.</p>
+                  <span class="sr-only" id="ap-school-status" role="status"></span>
+                </div>
+                <p class="help" id="ap-compare-coverage" hidden>This comparison covers colleges with verified rules for the selected AP exam.</p>
+                <div class="fields-grid">
+                  <label class="field" for="ap-exam">AP Exam
+                    <select id="ap-exam" required><option value="">Choose an AP exam</option></select>
+                  </label>
+                  <label class="field" for="ap-score">AP Score (1–5)
+                    <select id="ap-score" required>
+                      <option value="">Choose a score</option>
+                      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+                    </select>
+                  </label>
+                </div>
+                <button class="button primary" id="ap-submit" type="submit">Check AP Credit</button>
+              </form>
+              <div class="panel ap-result" id="ap-credit-result" role="region" aria-labelledby="ap-result-heading" tabindex="-1" hidden></div>
+              <p class="help ap-sources" id="ap-directory-sources"></p>
+            </div>
+          </section>
         </section>
 
         <section id="plan-panel" hidden>
@@ -2220,7 +2314,9 @@ const HUB_COPY = {
   skip: ['Skip to workspace', 'Ir al espacio de trabajo', 'Aller à l’espace de travail', '跳至工作区', 'Đến không gian làm việc', 'လုပ်ဆောင်ရန်နေရာသို့ သွားပါ'],
   funding: ["Financial aid", "Ayuda financiera", "Aide financière", "助学金", "Hỗ trợ tài chính", "ငွေကြေးအထောက်အပံ့"],
   'first-year': ['First-year Planning', 'Plan del primer año', 'Première année', '大一规划', 'Kế hoạch năm nhất', 'ပထမနှစ်အစီအစဉ်'],
+  apCredit: ['AP Credit Checker', 'Consulta de créditos AP', 'Vérification des crédits AP', 'AP 学分查询', 'Tra cứu tín chỉ AP', 'AP ခရက်ဒစ် စစ်ဆေးရန်'],
   transfer: ["Transfer credits", "Créditos de transferencia", "Transfert de crédits", "转学分", "Chuyển tín chỉ", "လွှဲပြောင်းခရက်ဒစ်များ"],
+  collegeTransfer: ['College Transfer Credits', 'Créditos de transferencia universitaria', 'Crédits de transfert universitaire', '大学转学学分', 'Tín chỉ chuyển tiếp đại học', 'ကောလိပ် လွှဲပြောင်းခရက်ဒစ်များ'],
   plan: ['Semester Plan', 'Plan por semestre', 'Plan par semestre', '学期计划', 'Kế hoạch học kỳ', 'စာသင်နှစ်ဝက်အစီအစဉ်'],
   finance: ['Cost Comparison', 'Comparar costos', 'Comparer les coûts', '费用比较', 'So sánh chi phí', 'ကုန်ကျစရိတ် နှိုင်းယှဉ်ရန်'],
   aid: ['Apply for Aid', 'Solicitar ayuda', 'Demander une aide', '申请资助', 'Nộp đơn xin hỗ trợ', 'အထောက်အပံ့ လျှောက်ရန်'],
@@ -2508,6 +2604,47 @@ const HUB_FAQ = [
 // Interface copy is separate from official names, saved plans, and what a student types.
 const UI_LOCALES = { en: 'en-US', es: 'es-US', fr: 'fr-FR', zh: 'zh-CN', vi: 'vi-VN', my: 'my-MM' };
 const UI_ROWS = [
+  ['See how a NYC college may count your AP score.', 'Consulta cómo una universidad de NYC puede reconocer tu puntuación AP.', 'Découvrez comment un établissement de New York peut reconnaître votre score AP.', '查看纽约市院校如何认定你的 AP 成绩。', 'Xem trường ở NYC có thể công nhận điểm AP của bạn như thế nào.', 'နယူးယောက်မြို့ရှိ ကောလိပ်တစ်ခုက သင်၏ AP ရမှတ်ကို မည်သို့ အသိအမှတ်ပြုနိုင်သည်ကို ကြည့်ပါ။'],
+  ['College or University', 'Universidad o institución', 'Établissement ou université', '学院或大学', 'Trường cao đẳng hoặc đại học', 'ကောလိပ် သို့မဟုတ် တက္ကသိုလ်'],
+  ['Search by school, campus, or borough', 'Busca por institución, campus o distrito', 'Rechercher par établissement, campus ou arrondissement', '按院校、校区或行政区搜索', 'Tìm theo trường, cơ sở hoặc quận', 'ကျောင်း၊ ကျောင်းဝင်း သို့မဟုတ် မြို့နယ်အလိုက် ရှာပါ'],
+  ['Choose a college or campus from the search results.', 'Elige una institución o un campus de los resultados.', 'Choisissez un établissement ou un campus dans les résultats.', '请从搜索结果中选择院校或校区。', 'Chọn trường hoặc cơ sở trong kết quả tìm kiếm.', 'ရှာဖွေမှုရလဒ်မှ ကောလိပ် သို့မဟုတ် ကျောင်းဝင်းတစ်ခု ရွေးပါ။'],
+  ['No matching NYC colleges or campuses.', 'No hay instituciones ni campus de NYC que coincidan.', 'Aucun établissement ou campus de New York ne correspond.', '没有匹配的纽约市院校或校区。', 'Không tìm thấy trường hoặc cơ sở phù hợp ở NYC.', 'ကိုက်ညီသော နယူးယောက်မြို့ ကောလိပ် သို့မဟုတ် ကျောင်းဝင်း မတွေ့ပါ။'],
+  ['{0} NYC schools across all five boroughs.', '{0} instituciones de los cinco distritos de NYC.', '{0} établissements dans les cinq arrondissements de New York.', '涵盖纽约市五个行政区的 {0} 所院校。', '{0} trường ở cả năm quận của NYC.', 'နယူးယောက်မြို့၏ မြို့နယ်ငါးခုလုံးရှိ ကျောင်း {0} ကျောင်း။'],
+  ['1 matching campus.', '1 campus coincide.', '1 campus correspondant.', '1 个匹配的校区。', '1 cơ sở phù hợp.', 'ကိုက်ညီသော ကျောင်းဝင်း ၁ ခု။'],
+  ['{0} matching campuses.', '{0} campus coinciden.', '{0} campus correspondants.', '{0} 个匹配的校区。', '{0} cơ sở phù hợp.', 'ကိုက်ညီသော ကျောင်းဝင်း {0} ခု။'],
+  ['AP Exam', 'Examen AP', 'Examen AP', 'AP 考试', 'Bài thi AP', 'AP စာမေးပွဲ'],
+  ['AP Score (1–5)', 'Puntuación AP (1–5)', 'Score AP (1–5)', 'AP 成绩（1–5）', 'Điểm AP (1–5)', 'AP ရမှတ် (၁–၅)'],
+  ['Choose an AP exam', 'Elige un examen AP', 'Choisir un examen AP', '选择 AP 考试', 'Chọn bài thi AP', 'AP စာမေးပွဲ ရွေးပါ'],
+  ['Choose a score', 'Elige una puntuación', 'Choisir un score', '选择成绩', 'Chọn điểm', 'ရမှတ်တစ်ခု ရွေးပါ'],
+  ['Check AP Credit', 'Consultar créditos AP', 'Vérifier les crédits AP', '查询 AP 学分', 'Kiểm tra tín chỉ AP', 'AP ခရက်ဒစ် စစ်ဆေးပါ'],
+  ['AP credit lookup', 'Consulta de créditos AP', 'Recherche de crédits AP', 'AP 学分查询', 'Tra cứu tín chỉ AP', 'AP ခရက်ဒစ် ရှာဖွေမှု'],
+  ['Check one college', 'Consultar una institución', 'Vérifier un établissement', '查询一所院校', 'Tra cứu một trường', 'ကောလိပ်တစ်ခု စစ်ဆေးရန်'],
+  ['Compare NYC Colleges', 'Comparar instituciones de NYC', 'Comparer les établissements de New York', '比较纽约市院校', 'So sánh các trường ở NYC', 'နယူးယောက်မြို့ရှိ ကောလိပ်များကို နှိုင်းယှဉ်ရန်'],
+  ['This comparison covers colleges with verified rules for the selected AP exam.', 'Esta comparación incluye las instituciones con reglas verificadas para el examen AP seleccionado.', 'Cette comparaison couvre les établissements dont les règles ont été vérifiées pour l’examen AP sélectionné.', '此比较涵盖已核实所选 AP 考试政策的院校。', 'So sánh này áp dụng cho các trường có quy định đã được xác minh cho bài thi AP đã chọn.', 'ဤနှိုင်းယှဉ်မှုတွင် ရွေးထားသော AP စာမေးပွဲအတွက် စည်းမျဉ်းများ အတည်ပြုပြီးသော ကောလိပ်များ ပါဝင်သည်။'],
+  ['Compare AP Credit', 'Comparar créditos AP', 'Comparer les crédits AP', '比较 AP 学分', 'So sánh tín chỉ AP', 'AP ခရက်ဒစ် နှိုင်းယှဉ်ရန်'],
+  ['Comparison results', 'Resultados de la comparación', 'Résultats de la comparaison', '比较结果', 'Kết quả so sánh', 'နှိုင်းယှဉ်မှုရလဒ်များ'],
+  ['Minimum qualifying score', 'Puntuación mínima requerida', 'Score minimum requis', '最低达标成绩', 'Điểm tối thiểu đủ điều kiện', 'အရည်အချင်းပြည့်မီရန် အနည်းဆုံးရမှတ်'],
+  ['{0} (lowest verified)', '{0} (mínimo verificado)', '{0} (plus bas score vérifié)', '{0}（已核实的最低成绩）', '{0} (thấp nhất đã xác minh)', '{0} (အတည်ပြုထားသော အနည်းဆုံးရမှတ်)'],
+  ['Minimum unverified', 'Mínimo sin verificar', 'Minimum non vérifié', '最低成绩尚未核实', 'Điểm tối thiểu chưa xác minh', 'အနည်းဆုံးရမှတ်ကို အတည်မပြုရသေးပါ'],
+  ['No qualifying score', 'Ninguna puntuación cumple los requisitos', 'Aucun score admissible', '没有达标成绩', 'Không có điểm đủ điều kiện', 'အရည်အချင်းပြည့်မီသော ရမှတ် မရှိပါ'],
+  ['Score {0}', 'Puntuación {0}', 'Score {0}', '成绩 {0}', 'Điểm {0}', 'ရမှတ် {0}'],
+  ['We haven’t verified this AP credit result yet.', 'Aún no hemos verificado este resultado de créditos AP.', 'Nous n’avons pas encore vérifié ce résultat de crédits AP.', '我们尚未核实此 AP 学分结果。', 'Chúng tôi chưa xác minh kết quả tín chỉ AP này.', 'ဤ AP ခရက်ဒစ်ရလဒ်ကို အတည်မပြုရသေးပါ။'],
+  ['CreditPath hasn’t verified whether {0} awards credit or placement for AP {1} with a score of {2}.', 'CreditPath aún no ha verificado si {0} otorga créditos o asigna nivel para AP {1} con una puntuación de {2}.', 'CreditPath n’a pas vérifié si {0} accorde des crédits ou un placement pour l’examen AP {1} avec un score de {2}.', 'CreditPath 尚未核实 {0} 是否为 AP {1} 的 {2} 分授予学分或安排分班。', 'CreditPath chưa xác minh liệu {0} có cấp tín chỉ hay xếp lớp cho bài thi AP {1} với điểm {2} hay không.', 'AP {1} စာမေးပွဲရမှတ် {2} အတွက် {0} က ခရက်ဒစ် သို့မဟုတ် အတန်းသတ်မှတ်ချက် ပေးခြင်းရှိမရှိ CreditPath က အတည်မပြုရသေးပါ။'],
+  ['View official AP policy', 'Ver la política oficial de AP', 'Consulter la politique AP officielle', '查看官方 AP 政策', 'Xem chính sách AP chính thức', 'တရားဝင် AP မူဝါဒကို ကြည့်ပါ'],
+  ['Contact the college', 'Contactar a la institución', 'Contacter l’établissement', '联系院校', 'Liên hệ với trường', 'ကောလိပ်ကို ဆက်သွယ်ပါ'],
+  ['Contact the college to confirm.', 'Contacta a la institución para confirmarlo.', 'Contactez l’établissement pour confirmer.', '请联系院校确认。', 'Hãy liên hệ với trường để xác nhận.', 'အတည်ပြုရန် ကောလိပ်ကို ဆက်သွယ်ပါ။'],
+  ['No credit awarded', 'No se otorgan créditos', 'Aucun crédit accordé', '不授予学分', 'Không được cấp tín chỉ', 'ခရက်ဒစ် မရရှိပါ'],
+  ['Course credit', 'Créditos de la asignatura', 'Crédit de cours', '课程学分', 'Tín chỉ môn học', 'ဘာသာရပ်ခရက်ဒစ်'],
+  ['Elective credit', 'Créditos optativos', 'Crédit optionnel', '选修学分', 'Tín chỉ tự chọn', 'ရွေးချယ်ဘာသာရပ်ခရက်ဒစ်'],
+  ['Elective code', 'Código de crédito optativo', 'Code du crédit optionnel', '选修学分代码', 'Mã tín chỉ tự chọn', 'ရွေးချယ်ဘာသာရပ်ကုဒ်'],
+  ['Placement', 'Asignación de nivel', 'Placement', '分班', 'Xếp lớp', 'အတန်းသတ်မှတ်ခြင်း'],
+  ['Placement into', 'Asignación a', 'Placement dans', '可进入课程', 'Xếp vào lớp', 'သတ်မှတ်သော အတန်း'],
+  ['A score of 3 meets the prerequisite for Calculus I (MATH-UA 121).', 'Una puntuación de 3 cumple el requisito previo de Cálculo I (MATH-UA 121).', 'Un score de 3 remplit le prérequis pour Calculus I (MATH-UA 121).', '3 分满足微积分 I（MATH-UA 121）的先修要求。', 'Điểm 3 đáp ứng điều kiện tiên quyết của Calculus I (MATH-UA 121).', 'ရမှတ် ၃ သည် Calculus I (MATH-UA 121) ၏ ကြိုတင်သတ်မှတ်ချက်ကို ပြည့်မီသည်။'],
+  ['MA-UY 914 Precalculus counts toward prerequisites only.', 'MA-UY 914 Precálculo cuenta solo como requisito previo.', 'Le cours MA-UY 914 Precalculus compte uniquement comme prérequis.', 'MA-UY 914 预备微积分仅用于满足先修要求。', 'MA-UY 914 Precalculus chỉ được tính cho điều kiện tiên quyết.', 'MA-UY 914 Precalculus ကို ကြိုတင်သတ်မှတ်ချက်အတွက်သာ ထည့်တွက်ပါသည်။'],
+  ['Applies to students entering Tandon in fall 2024 or later.', 'Se aplica a quienes ingresen en Tandon a partir del otoño de 2024.', 'S’applique aux étudiants qui entrent à Tandon à partir de l’automne 2024.', '适用于 2024 年秋季及以后入读坦登工程学院的学生。', 'Áp dụng cho sinh viên nhập học Tandon từ mùa thu năm 2024 trở đi.', '၂၀၂၄ ခုနှစ် ဆောင်းဦးကာလမှစ၍ Tandon သို့ ဝင်ရောက်သည့် ကျောင်းသားများအတွက် အကျုံးဝင်သည်။'],
+  ['Equivalent course', 'Asignatura equivalente', 'Cours équivalent', '等效课程', 'Môn học tương đương', 'ညီမျှသော ဘာသာရပ်'],
+  ['Official AP policy', 'Política oficial de AP', 'Politique AP officielle', '官方 AP 政策', 'Chính sách AP chính thức', 'တရားဝင် AP မူဝါဒ'],
+  ['Official course catalog', 'Catálogo oficial de asignaturas', 'Catalogue officiel des cours', '官方课程目录', 'Danh mục môn học chính thức', 'တရားဝင် ဘာသာရပ်စာရင်း'],
   ['A separate published outcome also requires {0}.', 'Otro resultado publicado también requiere {0}.', 'Un autre résultat publié exige aussi {0}.', '另一项公开结果还要求完成 {0}。', 'Một kết quả công bố khác cũng yêu cầu {0}.', 'အခြား ထုတ်ပြန်ထားသော ရလဒ်တစ်ခုအတွက် {0} လည်း လိုအပ်ပါသည်။'],
   ['How to apply to CUNY', 'Cómo solicitar ingreso a CUNY', 'Comment postuler à CUNY', '如何申请 CUNY', 'Cách nộp đơn vào CUNY', 'CUNY သို့ လျှောက်ထားနည်း'],
   ['CUNY admission deadlines', 'Fechas límite de admisión de CUNY', 'Dates limites d’admission à CUNY', 'CUNY 申请截止日期', 'Hạn tuyển sinh CUNY', 'CUNY ဝင်ခွင့်လျှောက်လွှာ နောက်ဆုံးရက်များ'],
@@ -3923,7 +4060,7 @@ function renderCollegeApplication(id, campus, type, program) {
 }
 
 function renderHub(tab) {
-  byId('current-view-label').textContent = navTitle(tab);
+  byId('current-view-label').textContent = navTitle(workspacePage(tab));
   if (tab === 'overview') renderOverview();
   if (tab === 'first-year') renderCollegeApplication('first-year-application', state.firstYear.campus,
     'first-year', TRACKS[state.firstYear.start]);
@@ -4340,7 +4477,7 @@ function startHub() {
     const isOpen = byId('sidebar').classList.toggle('is-open');
     byId('toggle-sidebar').setAttribute('aria-expanded', String(isOpen));
     byId('sidebar-scrim').hidden = !isOpen;
-    if (isOpen) NAV_LINKS.get(activeTab).focus();
+    if (isOpen) NAV_LINKS.get(workspacePage(activeTab)).focus();
   });
   byId('sidebar-scrim').addEventListener('click', dismissSidebar);
   document.addEventListener('keydown', event => {
@@ -6119,13 +6256,26 @@ function navTitle(tab) {
   return label.dataset.i18n ? t(label.dataset.i18n) : uiText('My Deadlines');
 }
 
+function workspacePage(tab) {
+  return tab === 'ap-credit' ? 'transfer' : tab;
+}
+
 function activateTab(tab) {
   activeTab = tab;
+  const page = workspacePage(tab);
   for (const [name, link] of NAV_LINKS) {
-    const active = name === tab;
+    const active = name === page;
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
     byId(name + '-panel').hidden = !active;
+  }
+  if (page === 'transfer') {
+    for (const [name, link] of TRANSFER_TABS) {
+      const active = name === tab;
+      link.setAttribute('aria-selected', String(active));
+      link.tabIndex = active ? 0 : -1;
+      byId(link.getAttribute('aria-controls')).hidden = !active;
+    }
   }
   if (tab === 'plan') renderPlan(current());
   if (tab === 'finance') renderFinance();
@@ -6139,10 +6289,14 @@ function tabFromLocation() {
   return ROUTE_TABS.get(location.hash) ?? (SAMPLE_PLAN ? SAMPLE_VIEWS[SAMPLE_PLAN] : 'overview');
 }
 
-function showTab(tab) {
+function showTab(tab, focusTarget) {
   closeSidebar();
   activateTab(tab);
-  const heading = viewHeading(tab);
+  if (focusTarget) {
+    focusTarget.focus({ preventScroll: true });
+    return;
+  }
+  const heading = viewHeading(workspacePage(tab));
   if (heading) {
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -6150,8 +6304,8 @@ function showTab(tab) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
-function openTab(tab) {
-  const route = NAV_LINKS.get(tab)?.getAttribute('href');
+function openTab(tab, focusTarget) {
+  const route = TAB_ROUTES.get(tab);
   if (!route) return;
   if (location.hash !== route) {
     try {
@@ -6161,7 +6315,7 @@ function openTab(tab) {
       location.hash = route;
     }
   }
-  showTab(tab);
+  showTab(tab, focusTarget);
 }
 
 function followLocation() {
@@ -6175,9 +6329,28 @@ function followLocation() {
 window.addEventListener('popstate', followLocation);
 window.addEventListener('hashchange', followLocation);
 
+byId('transfer-tabs').addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const tabs = [...TRANSFER_TABS.values()];
+  const index = tabs.indexOf(event.target);
+  if (index < 0) return;
+  const nextIndex = {
+    ArrowLeft: (index + tabs.length - 1) % tabs.length,
+    ArrowRight: (index + 1) % tabs.length,
+    Home: 0,
+    End: tabs.length - 1,
+    ' ': index,
+  }[event.key];
+  if (nextIndex === undefined) return;
+  event.preventDefault();
+  const link = tabs[nextIndex];
+  openTab(link.dataset.openTab, link);
+});
+
 function renderNextStep(tab) {
   const next = NEXT_STEPS[tab];
   const container = byId('guided-next');
+  container.hidden = tab === 'ap-credit';
   container.innerHTML = next
     ? `<a class="button primary" data-open-tab="${next}" href="${NAV_LINKS.get(next).getAttribute('href')}">${escapeHtml(uiText('Next: {0}', [navTitle(next)]))} <span aria-hidden="true">→</span></a>`
     : `<button type="button" class="button secondary" data-open-tab="plan">${escapeHtml(uiText('Review your semester plan'))}</button>`;
@@ -6235,7 +6408,7 @@ document.addEventListener('click', event => {
   if (tab === 'email') emailConfirmationCode = button.dataset.confirmationDraft ?? '';
   if (tab) {
     event.preventDefault();
-    openTab(tab);
+    openTab(tab, TRANSFER_TABS.get(tab) === button ? button : undefined);
   }
   if (button.hasAttribute('data-commercial')) {
     state.plans.pilot.milestone = 'commercial';
@@ -6865,7 +7038,10 @@ const SAMPLE_TITLES = {
 };
 const SAMPLE_VIEWS = { transfer: 'plan', 'first-year': 'first-year', 'part-time': 'finance' };
 const NAV_LINKS = new Map([...document.querySelectorAll('.workspace-nav [data-tab]')].map(link => [link.dataset.tab, link]));
-const ROUTE_TABS = new Map([...NAV_LINKS].map(([tab, link]) => [link.getAttribute('href'), tab]));
+const TRANSFER_TABS = new Map([...byId('transfer-tabs').querySelectorAll('[role="tab"]')].map(link => [link.dataset.openTab, link]));
+const TAB_ROUTES = new Map([...NAV_LINKS, ...TRANSFER_TABS].map(([tab, link]) => [tab, link.getAttribute('href')]));
+const ROUTE_TABS = new Map([...TAB_ROUTES].map(([tab, route]) => [route, tab]));
+ROUTE_TABS.set('#/ap-credit-checker', 'ap-credit');
 const NEXT_STEPS = {
   overview: 'first-year', 'first-year': 'transfer', transfer: 'aid', aid: 'plan', plan: 'finance', finance: 'email',
   scholarships: 'deadlines', loans: 'finance', appeals: 'deadlines', advisor: 'email', resources: 'first-year',
@@ -8004,5 +8180,8 @@ refreshPlannerInputs();
 startHub();
 renderWorkspace(tabFromLocation());
 </script>
+<script src="ap-school-directory.js"></script>
+<script src="ap-credit-policies.js"></script>
+<script src="ap-credit-checker.js"></script>
 </body>
 </html>

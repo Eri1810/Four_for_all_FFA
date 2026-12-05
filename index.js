@@ -197,8 +197,9 @@ export default {
     if (pathname === '/assets/campus-library.webp') {
       return pageAsset(request, CAMPUS_PHOTO, 'image/webp', 'public, max-age=86400');
     }
-    if (Object.hasOwn(COURSE_READER_SCRIPTS, pathname)) {
-      return pageAsset(request, COURSE_READER_SCRIPTS[pathname], 'text/javascript; charset=utf-8', 'public, max-age=86400');
+    if (Object.hasOwn(CLIENT_SCRIPTS, pathname)) {
+      const cacheControl = pathname.startsWith('/ap-') ? 'no-cache' : 'public, max-age=86400';
+      return pageAsset(request, CLIENT_SCRIPTS[pathname], 'text/javascript; charset=utf-8', cacheControl);
     }
     return json({ error: 'Page unavailable.' }, 404);
   },
