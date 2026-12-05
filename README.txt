@@ -1,22 +1,16 @@
 CreditPath Demo 6
 =================
 
-This ZIP contains the source code for the published CreditPath Professional
-site, version 8.
+Run from the repository root with Node.js 22 or newer:
+  node advisor/serve.mjs
 
-Open the demo
-1. Extract the entire ZIP.
-2. Open public/index.html in a modern browser. Keep public/assets alongside it.
-3. Try the BMCC to Baruch example from the home page.
+Open http://127.0.0.1:8000/ in a browser. Try the BMCC to Baruch example
+from the home page or open the AI Advisor.
 
-If your browser limits file access, run this from the extracted folder:
-  python3 -m http.server 8000 --bind 127.0.0.1 --directory public
-Then open http://127.0.0.1:8000/ in your browser.
+Build the hosted Worker:
+  node build.mjs
 
-Live site
-https://creditpath-professional.heinhtetaung783.chatgpt.site/
+To enable connected AI on a hosted deployment, configure OPENAI_API_KEY and
+the D1 binding DB, and apply 0000_advisor_daily_usage.sql if needed.
 
-Build the hosted Worker
-  node scripts/build.mjs
-For a separate deployment with connected AI, configure OPENAI_API_KEY and the
-D1 database binding named DB, then apply the migration in drizzle/.
+See advisor/README.md for documentation, tests, and directory coverage.

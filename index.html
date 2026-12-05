@@ -300,8 +300,6 @@ footer { border-top: 1px solid var(--line); background: white; scroll-margin-top
 .message p { white-space: pre-line; }
 .message.user { justify-self: end; color: white; background: #2448be; }
 .message .help { margin-top: 6px; }
-.chat-prompts { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 18px 12px; }
-.chat-prompts .button { font-size: .875rem; padding: 6px 10px; min-height: 37px; white-space: normal; text-align: left; }
 .chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
 
 @media (max-width: 890px) {
@@ -1064,6 +1062,7 @@ dialog::backdrop { background: #142e257a; }
 .deadline-settings .field { flex: 1 1 210px; }
 .plan-import-form { display: grid; align-items: start; justify-items: start; gap: 11px; margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
 .plan-import-form .field { width: 100%; }
+.advisor-highlight { outline: 3px solid currentColor; outline-offset: 5px; }
 .print-plan { display: none; }
 @media (max-width: 630px) {
   .sample-links, .credit-placement-list { grid-template-columns: 1fr; }
@@ -1174,7 +1173,7 @@ dialog::backdrop { background: #142e257a; }
                   </div>
                 </div>
                 <div class="hero-media">
-                  <img src="assets/campus-library.webp" alt="" width="1100" height="733" fetchpriority="high">
+                  <img src="campus-library.webp" alt="" width="1100" height="733" fetchpriority="high">
                 </div>
               </div>
               <section class="sample-section" id="sample-plans" aria-labelledby="sample-plans-title">
@@ -1416,18 +1415,18 @@ dialog::backdrop { background: #142e257a; }
                   <input type="checkbox" id="use-live-advisor">
                   <span data-i18n="enableConnectedAdvisor">Use connected AI in this session</span>
                 </label>
-                <p class="help" data-i18n="connectedAdvisorPrivacy">Connected AI receives your question and a short plan summary. Keep personal details out of the chat.</p>
+                <p class="help" data-i18n="connectedAdvisorPrivacy">Connected AI receives your question, up to four recent questions from this conversation, and your college route and program. Keep personal details out of the chat.</p>
               </div>
+              <p class="help" id="advisor-service-status" role="status"></p>
               <div class="chat-tools">
                 <label class="field" for="chat-thread">Conversation</label>
                 <select id="chat-thread"></select>
                 <button type="button" class="text-button" id="chat-new">New conversation</button>
               </div>
               <div id="chat-messages" class="chat-messages" role="log" aria-label="Conversation"></div>
-              <div id="chat-prompts" class="chat-prompts" aria-label="Suggested questions"></div>
               <form id="chat-form" class="chat-form">
                 <label class="sr-only" for="chat-question">Ask a question</label>
-                <input id="chat-question" placeholder="Ask about your plan or financial aid" maxlength="300" required autocomplete="off">
+                <input id="chat-question" placeholder="Ask me anything about your college journey..." data-original-content maxlength="1500" required autocomplete="off">
                 <button class="button primary" type="submit">Send</button>
               </form>
             </section>
@@ -2333,13 +2332,25 @@ const HUB_COPY = {
   possibleCreditResult: ['Possible result', 'Resultado posible', 'Résultat possible', '可能的结果', 'Kết quả có thể', 'ဖြစ်နိုင်ခြေရှိသော ရလဒ်'],
   enableConnectedAdvisor: ['Use connected AI in this session', 'Usar IA conectada en esta sesión', 'Utiliser l’IA connectée pour cette session', '在本次会话中使用联网 AI', 'Dùng AI kết nối trong phiên này', 'ဤအကြိမ်အတွက် ချိတ်ဆက်ထားသော AI ကို သုံးပါ'],
   connectedAdvisorPrivacy: [
-    'Connected AI receives your question and a short plan summary. Keep personal details out of the chat.',
-    'La IA conectada recibe tu pregunta y un resumen breve del plan. Evita incluir datos personales.',
-    'L’IA connectée reçoit votre question et un bref résumé du plan. Gardez vos données personnelles hors du chat.',
-    '联网 AI 会收到你的问题和简短的计划摘要。请勿在聊天中提供个人信息。',
-    'AI kết nối nhận câu hỏi và bản tóm tắt ngắn về kế hoạch. Hãy giữ thông tin cá nhân ngoài cuộc trò chuyện.',
-    'ချိတ်ဆက်ထားသော AI သည် သင့်မေးခွန်းနှင့် အစီအစဉ်အကျဉ်းကို လက်ခံရရှိပါမည်။ ကိုယ်ရေးကိုယ်တာအချက်အလက်များကို မထည့်ပါနှင့်။',
+    'Connected AI receives your question, up to four recent questions from this conversation, and your college route and program. Keep personal details out of the chat.',
+    "La IA conectada recibe tu pregunta, hasta cuatro preguntas recientes de esta conversación, y tu itinerario universitario y programa. Evita incluir datos personales.",
+    "L’IA connectée reçoit votre question, jusqu’à quatre questions récentes de cette conversation, ainsi que votre parcours et votre programme. Évitez les données personnelles.",
+    "联网 AI 会收到你的问题、本次对话中最多四个近期问题，以及你的院校路径和专业。请勿提供个人信息。",
+    "AI kết nối nhận câu hỏi của bạn, tối đa bốn câu hỏi gần đây trong cuộc trò chuyện này cùng với lộ trình đại học và chương trình của bạn. Không nhập thông tin cá nhân.",
+    "ချိတ်ဆက်ထားသော AI သည် သင့်မေးခွန်း၊ ဤစကားဝိုင်းရှိ မကြာသေးမီမေးခွန်း လေးခုအထိနှင့် သင့်ကောလိပ်လမ်းကြောင်း၊ သင်တန်းအစီအစဉ်ကို လက်ခံရရှိပါမည်။ ကိုယ်ရေးအချက်အလက်များ မထည့်ပါနှင့်။",
   ],
+  advisorGreeting: ["Hi! I'm your CreditPath Academic Advisor. How can I help you with your college journey today?", "¡Hola! Soy tu asesor académico de CreditPath. ¿Cómo puedo ayudarte hoy con tus estudios?", "Bonjour ! Je suis votre conseiller pédagogique CreditPath. Comment puis-je vous aider dans votre parcours aujourd’hui ?", "你好！我是你的 CreditPath 学业顾问。今天我可以怎样帮助你规划大学之路？", "Chào bạn! Tôi là cố vấn học tập CreditPath của bạn. Hôm nay tôi có thể giúp gì cho hành trình đại học của bạn?", "မင်္ဂလာပါ။ ကျွန်ုပ်က CreditPath ပညာရေးအကြံပေးပါ။ သင့်ကောလိပ်ခရီးအတွက် ဒီနေ့ ဘာကူညီပေးရမလဲ။"],
+  advisorPlaceholder: ["Ask me anything about your college journey...", "Pregúntame sobre tu trayectoria universitaria...", "Posez-moi vos questions sur votre parcours universitaire…", "有任何大学规划问题，都可以问我…", "Hãy hỏi tôi về hành trình đại học của bạn...", "သင့်ကောလိပ်ပညာရေးအကြောင်း မေးနိုင်ပါတယ်…"],
+  advisorUnavailable: ["Connected AI is unavailable. You can still use the built-in guide.", "La IA conectada no está disponible. Aún puedes usar la guía integrada.", "L’IA connectée est indisponible. Vous pouvez utiliser le guide intégré.", "联网 AI 不可用，你仍可使用内置指南。", "AI kết nối hiện không khả dụng. Bạn vẫn có thể dùng hướng dẫn tích hợp.", "ချိတ်ဆက်ထားသည့် AI ကို မရနိုင်သေးပါ။ ပါဝင်ပြီးသား လမ်းညွှန်ကို သုံးနိုင်ပါတယ်။"],
+  advisorCanceled: ["The request was canceled.", "Se canceló la solicitud.", "La demande a été annulée.", "请求已取消。", "Yêu cầu đã bị hủy.", "တောင်းဆိုချက်ကို ပယ်ဖျက်လိုက်ပါပြီ။"],
+  advisorPrivateInput: ["Ask your question without pasting a transcript or other document. Use the transcript upload tool to review your courses locally.", "Haz la pregunta sin pegar expedientes ni documentos. Usa la herramienta de carga para revisar tus cursos en este dispositivo.", "Posez votre question sans coller de relevé de notes ni de document. Utilisez l’outil d’importation pour vérifier vos cours sur cet appareil.", "请提问时不要粘贴成绩单或其他文档。可使用成绩单上传工具在本地核对课程。", "Hãy đặt câu hỏi mà không dán bảng điểm hoặc tài liệu. Dùng công cụ tải bảng điểm lên để xem lại môn học trên thiết bị của bạn.", "အမှတ်စာရင်းနှင့် စာရွက်စာတမ်းများ မကူးထည့်ဘဲ မေးပါ။ သင့်စက်ပေါ်တွင် ဘာသာရပ်များ စစ်ရန် အမှတ်စာရင်းတင်သည့် ကိရိယာကို သုံးပါ။"],
+  advisorLimit: ["Today’s connected AI limit has been reached. You can still use the built-in guide.", "Se alcanzó el límite diario de la IA conectada. Puedes seguir usando la guía integrada.", "La limite quotidienne de l’IA connectée est atteinte. Le guide intégré reste disponible.", "今天的联网 AI 用量已达上限，你仍可使用内置指南。", "Đã đạt giới hạn AI kết nối hôm nay. Bạn vẫn có thể dùng hướng dẫn tích hợp.", "ယနေ့ ချိတ်ဆက်ထားသည့် AI အသုံးပြုမှု ကန့်သတ်ချက် ပြည့်ပါပြီ။ ပါဝင်ပြီးသား လမ်းညွှန်ကို သုံးနိုင်ပါတယ်။"],
+  advisorControlUnavailable: ["That control is unavailable in your current CreditPath view.", "Ese control no está disponible en tu vista actual de CreditPath.", "Cette commande est indisponible dans cette vue de CreditPath.", "此控件在当前 CreditPath 页面不可用。", "Điều khiển này không khả dụng trong chế độ xem CreditPath hiện tại.", "လက်ရှိ CreditPath မြင်ကွင်းတွင် ဤခလုတ်ကို မသုံးနိုင်ပါ။"],
+  advisorRetry: ["Retry", "Reintentar", "Réessayer", "重试", "Thử lại", "ထပ်စမ်းရန်"],
+  advisorDocumentOmitted: ["[Document omitted]", "[Documento omitido]", "[Document omis]", "[文档已省略]", "[Đã bỏ qua tài liệu]", "[စာရွက်စာတမ်းကို ချန်လှပ်ထားသည်]"],
+  advisorShowMe: ["Show me: {0}", "Mostrar: {0}", "Afficher : {0}", "显示：{0}", "Hiển thị: {0}", "ပြရန်- {0}"],
+  advisorHelpful: ["Helpful", "Útil", "Utile", "有帮助", "Hữu ích", "အသုံးဝင်သည်"],
+  advisorNeedsWork: ["Needs work", "Necesita mejoras", "À améliorer", "需要改进", "Cần cải thiện", "တိုးတက်ရန် လိုသည်"],
   advisorMethod: ['How the Advisor answers', 'Cómo responde el asesor', 'Comment le conseiller répond', '顾问如何回答', 'Cố vấn trả lời như thế nào', 'အကြံပေးက မည်သို့ ဖြေကြားသလဲ'],
   advisorMethodRules: [
     'CreditPath checks its course rules and cost calculator first. Source links help you verify the answer.',
@@ -3114,7 +3125,7 @@ const UI_ROWS = [
   ["Check these courses with the receiving college: {0}, and the others marked for review in your Semester Plan.", "Confirma {0} y las demás materias marcadas para revisión con la universidad de destino.", "Vérifiez {0} et les autres cours à examiner avec l’établissement d’accueil.", "请与接收学校确认 {0} 及学期计划中标为待审核的其他课程。", "Xác nhận {0} và các môn khác được đánh dấu cần xem xét với trường tiếp nhận.", "{0} နှင့် စာသင်ကာလအစီအစဉ်တွင် စစ်ရန် မှတ်ထားသည့် အခြားဘာသာရပ်များကို လက်ခံမည့်ကျောင်းနှင့် အတည်ပြုပါ။"],
   ["Open Program requirements in Semester Plan for the available groups and sources.", "Abre Requisitos del programa en Plan por semestre para ver grupos y fuentes.", "Ouvrez Exigences du programme dans le plan par semestre pour voir les groupes et sources.", "在学期计划中打开专业要求，查看类别及来源。", "Mở Yêu cầu chương trình trong Kế hoạch học kỳ để xem nhóm và nguồn.", "အမျိုးအစားနှင့် ရင်းမြစ်များ ကြည့်ရန် စာသင်ကာလအစီအစဉ်ရှိ လိုအပ်ချက်များကို ဖွင့်ပါ။"],
   ["The published requirements for {0} include {1}.", "Los requisitos publicados de {0} incluyen {1}.", "Les exigences publiées pour {0} comprennent {1}.", "{0} 已发布的要求包括 {1}。", "Yêu cầu công bố của {0} gồm {1}.", "{0} အတွက် ထုတ်ပြန်ထားသည့် လိုအပ်ချက်များတွင် {1} ပါဝင်သည်။"],
-  ["Check your campus’s Satisfactory Academic Progress appeal process and deadline. Explain what affected your progress, what has changed, and how you plan to improve. Your college decides which documentation and academic plan to provide.", "Revisa el proceso SAP y la fecha límite de tu universidad. Explica qué afectó tu progreso, qué cambió y cómo planeas mejorar. Tu universidad indica los documentos y el plan académico requeridos.", "Vérifiez la procédure de recours SAP et la date limite. Expliquez ce qui a affecté vos études, ce qui a changé et comment vous comptez progresser. L’établissement précise les pièces et le plan demandés.", "查看学校的 SAP 申诉流程和截止日期。说明学业进度受影响的原因、改变及改进计划。学校确定所需材料和学业计划。", "Xem quy trình kháng nghị SAP và hạn của trường. Giải thích điều ảnh hưởng đến tiến độ, điều đã đổi và kế hoạch cải thiện. Trường quyết định giấy tờ và kế hoạch cần nộp.", "ကျောင်း၏ SAP အယူခံလုပ်ငန်းစဉ်နှင့် နောက်ဆုံးရက် စစ်ပါ။ တိုးတက်မှုကို ထိခိုက်စေသည့် အကြောင်း၊ ပြောင်းလဲချက်နှင့် တိုးတက်အောင် လုပ်မည့်နည်း ရှင်းပြပါ။ ကျောင်းက တင်ရမည့် စာရွက်စာတမ်းနှင့် သင်ယူမှုအစီအစဉ် သတ်မှတ်သည်။"],
+  ["A Satisfactory Academic Progress (SAP) appeal asks your college to reconsider financial aid eligibility after you fall short of its progress standards. Check the campus process and deadline. Explain what affected your progress, what has changed, and how you plan to improve. Your college decides which documentation and academic plan to provide.", "Revisa el proceso SAP y la fecha límite de tu universidad. Explica qué afectó tu progreso, qué cambió y cómo planeas mejorar. Tu universidad indica los documentos y el plan académico requeridos.", "Vérifiez la procédure de recours SAP et la date limite. Expliquez ce qui a affecté vos études, ce qui a changé et comment vous comptez progresser. L’établissement précise les pièces et le plan demandés.", "查看学校的 SAP 申诉流程和截止日期。说明学业进度受影响的原因、改变及改进计划。学校确定所需材料和学业计划。", "Xem quy trình kháng nghị SAP và hạn của trường. Giải thích điều ảnh hưởng đến tiến độ, điều đã đổi và kế hoạch cải thiện. Trường quyết định giấy tờ và kế hoạch cần nộp.", "ကျောင်း၏ SAP အယူခံလုပ်ငန်းစဉ်နှင့် နောက်ဆုံးရက် စစ်ပါ။ တိုးတက်မှုကို ထိခိုက်စေသည့် အကြောင်း၊ ပြောင်းလဲချက်နှင့် တိုးတက်အောင် လုပ်မည့်နည်း ရှင်းပြပါ။ ကျောင်းက တင်ရမည့် စာရွက်စာတမ်းနှင့် သင်ယူမှုအစီအစဉ် သတ်မှတ်သည်။"],
   ["TAP is New York’s tuition grant for eligible students at approved schools. Verify the rules for your aid year and enrollment, then check the separate TAP application. HESC explains the FAFSA and DREAM Act pathways.", "TAP ayuda a estudiantes elegibles a pagar matrícula en escuelas aprobadas de Nueva York. Verifica las reglas de tu año e inscripción y consulta la solicitud TAP aparte. HESC explica las vías FAFSA y DREAM Act.", "TAP est l’aide de New York à la scolarité pour les étudiants et établissements admissibles. Vérifiez les conditions de votre année et votre inscription, puis la demande TAP distincte. HESC explique les démarches FAFSA et DREAM Act.", "TAP 是纽约州面向获批学校合格学生的学费补助。核对资助年度和注册规则，再查看单独的 TAP 申请。HESC 解释 FAFSA 和 DREAM Act 途径。", "TAP là trợ cấp học phí của New York cho sinh viên và trường đủ điều kiện. Xem quy định cho năm hỗ trợ và cách học, rồi xem đơn TAP riêng. HESC giải thích FAFSA và DREAM Act.", "TAP သည် အတည်ပြုကျောင်းရှိ အရည်အချင်းပြည့်မီသူများအတွက် New York ကျောင်းလခ ထောက်ပံ့ကြေးဖြစ်သည်။ ထောက်ပံ့မှုနှစ်နှင့် တက်ရောက်မှု စည်းမျဉ်း စစ်ပြီး TAP သီးခြား လျှောက်လွှာ ကြည့်ပါ။ HESC က FAFSA နှင့် DREAM Act လမ်းကြောင်းများ ရှင်းပြထားသည်။"],
   ["Use the FAFSA for your intended aid year to apply for federal student aid. Add schools you are considering and compare each campus deadline with the federal deadline. A college uses your FAFSA information and other requirements to determine an award.", "Usa FAFSA del año previsto para solicitar ayuda federal. Añade las universidades que consideras y compara sus fechas con la federal. La universidad usa FAFSA y otros requisitos para definir la ayuda.", "Utilisez le FAFSA de l’année visée pour demander une aide fédérale. Ajoutez les établissements envisagés et comparez leurs délais au délai fédéral. L’aide dépend du FAFSA et des autres conditions.", "使用目标资助年度的 FAFSA 申请联邦助学金。添加考虑中的学校，比较各校与联邦截止日期。学校根据 FAFSA 信息及其他要求确定资助。", "Dùng FAFSA của năm dự định để xin hỗ trợ liên bang. Thêm trường bạn cân nhắc và so hạn từng trường với hạn liên bang. Trường dùng FAFSA và yêu cầu khác để xác định khoản hỗ trợ.", "ရည်မှန်းထားသော ထောက်ပံ့မှုနှစ် FAFSA ကို သုံး၍ ဖက်ဒရယ်ထောက်ပံ့မှု လျှောက်ပါ။ စဉ်းစားထားသော ကျောင်းများ ထည့်ပြီး ကျောင်းရက်နှင့် ဖက်ဒရယ်ရက် နှိုင်းပါ။ ကျောင်းက FAFSA နှင့် အခြားလိုအပ်ချက်များဖြင့် ဆု သတ်မှတ်သည်။"],
   ["Check campus emergency grants, employer or union scholarships, and work-study for ways to cover a gap. Loans have repayment terms and interest. Enter a loan offer in the calculator to compare monthly payments and total repayment. Work-study wages and loan proceeds are separate from grant totals.", "Revisa ayuda de emergencia, becas de empleadores o sindicatos y trabajo y estudio. Los préstamos tienen condiciones e interés. Usa la calculadora para comparar cuotas mensuales y total. Separa salarios y préstamos de las subvenciones.", "Consultez les aides d’urgence, bourses d’employeur ou de syndicat et emplois financés. Les prêts ont des modalités et des intérêts. Utilisez le calculateur pour comparer mensualités et remboursement total. Séparez salaires et prêts des aides.", "查看校内紧急补助、雇主或工会奖学金及勤工助学来填补缺口。贷款有还款条件和利息。用计算器比较月供和总还款额。工资和贷款与补助分开计算。", "Xem trợ cấp khẩn cấp, học bổng nơi làm việc hoặc công đoàn và việc làm vừa học vừa làm. Khoản vay có điều khoản và lãi. Dùng máy tính để so khoản trả tháng và tổng tiền. Tách lương và tiền vay khỏi trợ cấp.", "လိုငွေအတွက် ကျောင်းအရေးပေါ်ကြေး၊ အလုပ်ရှင် သို့မဟုတ် အလုပ်သမားအဖွဲ့ ပညာသင်ဆုနှင့် Work-Study စစ်ပါ။ ချေးငွေတွင် ပြန်ဆပ်စည်းကမ်းနှင့် အတိုး ရှိသည်။ လစဉ်ပေးငွေနှင့် စုစုပေါင်း နှိုင်းရန် တွက်စက် သုံးပါ။ လုပ်ခနှင့် ချေးငွေကို ထောက်ပံ့ကြေးမှ သီးခြား ထားပါ။"],
@@ -3655,6 +3666,9 @@ function setupSemesterPlanning() {
   });
 }
 </script>
+<script src="advisor/knowledge.js"></script>
+<script src="advisor/privacy.js"></script>
+<script src="advisor/navigation.js"></script>
 <script id="creditpath-hub">
 const HUB_KEY = 'creditpath-student-hub-v1';
 const LEGACY_KEY = 'creditpath-cuny-v1';
@@ -3667,6 +3681,34 @@ let storageAvailable = checkLocalStorage();
 let liveAdvisorAvailable = false;
 let liveAdvisorEnabled = false;
 let advisorRequest = null;
+let advisorDirectory = [];
+let advisorDirectoryReady = Promise.resolve();
+let advisorServiceChecked = false;
+
+function advisorEnvironment() {
+  return {
+    doc: document, language: hubProfiles.language, workflow: state.journey.kind,
+    unavailableText: t('advisorControlUnavailable'),
+    activePage: activeTab, canOpen: page => NAV_LINKS.has(page), openPage: openTab,
+    openDialog: id => {
+      if (id === 'profiles') {
+        if (!byId('profile-dialog').open) showProfileDialog();
+      } else if (id === 'plan-file') {
+        if (!byId('plan-file-dialog').open) showPlanFileDialog();
+      } else return false;
+      return true;
+    },
+    translate: uiText,
+  };
+}
+
+function readAdvisorDirectory() {
+  if (location.protocol === 'file:') return Promise.resolve();
+  return fetch('advisor/institutions.json', { signal: AbortSignal.timeout(5000) })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => { advisorDirectory = CreditPathKnowledge.makeDirectory(data); })
+    .catch(() => {});
+}
 
 function checkLocalStorage() {
   try {
@@ -4163,16 +4205,27 @@ function renderResources() {
     'tap', 'dream', 'cunyAid', 'cunyScholarships', 'bmccSap'].map(sourceLink).join('');
 }
 
+const advisorAidSpanish = {
+  "sap": "Una apelación por progreso académico satisfactorio (SAP) pide a tu universidad que reconsidere tu elegibilidad para ayuda financiera. Revisa el proceso y la fecha límite. Explica qué afectó tu rendimiento, qué cambió y cómo mejorarás.",
+  "excelsior": "Consulta los requisitos de Excelsior en HESC para tu año académico. Revisa las condiciones de matrícula, créditos, ingresos y residencia.",
+  "dream": "Revisa la elegibilidad para la Ley DREAM del estado de Nueva York. Después confirma los requisitos y la solicitud de cada ayuda.",
+  "tap": "TAP es una subvención del estado de Nueva York para matrícula en instituciones aprobadas. Consulta las reglas del año académico y presenta la solicitud de TAP correspondiente.",
+  "fafsaStatus": "Inicia sesión en StudentAid.gov y abre tu FAFSA en Mi actividad. Revisa el estado y el Resumen de envío para ver si necesitas corregir algo.",
+  "fafsa": "Presenta la FAFSA del año académico correspondiente para solicitar ayuda federal. Incluye las universidades que estás considerando y revisa sus fechas límite. Cada universidad determina su oferta de ayuda.",
+  "loans": "Pregunta por ayudas de emergencia, becas y empleo de estudio y trabajo. Si tienes una oferta de préstamo, usa la calculadora para comparar las cuotas mensuales y el total a pagar.",
+  "scholarships": "Abre Becas y subvenciones y busca según el tipo de ayuda. Confirma con cada proveedor sus requisitos y fechas límite."
+};
+
 function aidAdvisorAnswer(question) {
   const q = question.toLowerCase();
   const responses = [
     [/\b(sap|appeal|probation)\b|申诉|အယူခံ|apelaci[oó]n|kháng nghị/u,
-      'Check your campus’s Satisfactory Academic Progress appeal process and deadline. Explain what affected your progress, what has changed, and how you plan to improve. Your college decides which documentation and academic plan to provide.', ['bmccSap', 'cunyAid'], 'appeals'],
+      'A Satisfactory Academic Progress (SAP) appeal asks your college to reconsider financial aid eligibility after you fall short of its progress standards. Check the campus process and deadline. Explain what affected your progress, what has changed, and how you plan to improve. Your college decides which documentation and academic plan to provide.', ['bmccSap', 'cunyAid'], 'appeals'],
     [/\b(excelsior)\b/u, HUB_FAQ[3][1] + ' Check HESC’s enrollment, degree-credit, income and residency rules for your year.', ['excelsior'], 'scholarships'],
     [/\b(dream|hesc)\b/u, HUB_FAQ[2][1] + ' Use the checklist to track the eligibility application and the separate award applications.', ['dream', 'dreamSteps'], 'aid'],
     [/\b(tap)\b|tuition assistance program/u,
       'TAP is New York’s tuition grant for eligible students at approved schools. Verify the rules for your aid year and enrollment, then check the separate TAP application. HESC explains the FAFSA and DREAM Act pathways.', ['tap', 'dreamSteps'], 'aid'],
-    [/\bfafsa\b.*\b(status|processed|accepted|submitted|summary)\b|\b(status|summary)\b.*\bfafsa\b/u, HUB_FAQ[1][1], ['fafsa', 'fafsaStatus'], 'aid'],
+    [/\bfafsa\b.*\b(status|processed|accepted|submitted|summary|estado|resumen)\b|\b(status|summary|estado|resumen)\b.*\bfafsa\b/u, HUB_FAQ[1][1], ['fafsa', 'fafsaStatus'], 'aid'],
     [/\b(fafsa|pell|fseog)\b/u,
       'Use the FAFSA for your intended aid year to apply for federal student aid. Add schools you are considering and compare each campus deadline with the federal deadline. A college uses your FAFSA information and other requirements to determine an award.', ['fafsa', 'fafsaDeadlines', 'federalEligibility'], 'aid'],
     [/\b(work.?study|emergency|employer|loan|loans|borrow|subsidized|unsubsidized)\b|贷款|ချေးငွေ|pr[eé]stamo|khoản vay/u,
@@ -4183,7 +4236,8 @@ function aidAdvisorAnswer(question) {
   const result = responses.find(([pattern]) => pattern.test(q));
   if (result) {
     const [, text, sources, tab] = result;
-    return { text, sources, tab };
+    const spanish = advisorAidSpanish[sources.includes('fafsaStatus') ? 'fafsaStatus' : ({ bmccSap: 'sap', cunyScholarships: 'scholarships', bmccEmergency: 'loans' }[sources[0]] ?? sources[0])];
+    return { text: hubProfiles.language === 'es' && spanish ? spanish : text, sources, tab };
   }
   if (/\b(eligible|eligibility|financial aid|aid [a-z]+|aid\?|qualify|funding)\b|助学金|ငွေကြေးအထောက်အပံ့|ayuda financiera|hỗ trợ tài chính/u.test(q) &&
       !/\b(pay|cost|estimate|budget|out.of.pocket)\b/u.test(q)) {
@@ -4192,7 +4246,9 @@ function aidAdvisorAnswer(question) {
       dream: 'Start by checking HESC’s NYS DREAM Act eligibility. Check each state award separately.',
       unsure: 'Compare federal aid eligibility with the NYS DREAM Act criteria. Check which process fits your situation.',
     }[hubState.path];
-    return { text: intro + ' Your campus financial aid office can confirm your aid offer and explain the application steps.',
+    return { text: hubProfiles.language === 'es'
+      ? 'Revisa la FAFSA y los requisitos de ayuda del estado de Nueva York. La oficina de ayuda financiera de tu universidad puede confirmar tu oferta y explicarte cómo solicitarla.'
+      : intro + ' Your campus financial aid office can confirm your aid offer and explain the application steps.',
       sources: ['fafsa', 'federalEligibility', 'dream', 'cunyAid'], tab: 'aid' };
   }
   return null;
@@ -4210,20 +4266,14 @@ function currentThread() {
   return items.find(thread => thread.id === selected);
 }
 
-function chatIntroduction(data) {
-  const origin = COLLEGES[state.journey.origin].short;
-  const route = state.journey.origin === data.track.campus ? data.track.short : origin + ' → ' + data.track.short;
-  return {
-    type: 'advisor',
-    text: `Your current route is ${route} for ${data.track.program.replace(/\.$/, '')}. Ask about a course, your next semester, college costs, or financial aid.`,
-    sources: [],
-  };
+function chatIntroduction() {
+  return { type: 'advisor', text: t('advisorGreeting') };
 }
 
 function renderThreadList() {
   const { items, selected } = chatThreads();
   byId('chat-thread').replaceChildren(...items.map(thread => new Option(
-    (thread.messages[0]?.prompt ? uiText(thread.messages[0].prompt) : thread.messages[0]?.text)?.slice(0, 45)
+    thread.messages[0]?.text.slice(0, 45)
       || uiText('New conversation'), thread.id, false, thread.id === selected)));
 }
 
@@ -4233,10 +4283,13 @@ function renderAdvisorMode() {
   const label = byId('advisor-mode-label');
   label.dataset.i18n = liveAdvisorEnabled ? 'liveAnswerLabel' : 'guideAnswerLabel';
   label.textContent = t(label.dataset.i18n);
+  byId('advisor-service-status').textContent = advisorServiceChecked && !liveAdvisorAvailable
+    ? t('advisorUnavailable') : '';
 }
 
 async function checkAdvisorService() {
-  if (!['http:', 'https:'].includes(location.protocol)) return;
+  advisorServiceChecked = true;
+  if (!['http:', 'https:'].includes(location.protocol)) return renderAdvisorMode();
   try {
     const response = await fetch('/api/advisor', { cache: 'no-store', signal: AbortSignal.timeout(3000) });
     if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
@@ -4248,59 +4301,128 @@ async function checkAdvisorService() {
   renderAdvisorMode();
 }
 
-async function sendLiveQuestion(question, grounded, data, signal) {
-  const { estimate } = financeContext(data);
+async function sendLiveQuestion(question, data, history, signal) {
   const facts = {
     route: COLLEGES[state.journey.origin].short + ' to ' + data.track.short,
     program: data.track.program,
-    directCost: estimate.direct.net,
-    firstCollege: estimate.localRoute ? COLLEGES[estimate.localCampus].short : null,
-    firstCollegeRouteCost: estimate.localRoute ? estimate.transfer.net : null,
-    aidPath: hubState.path,
-    answerFromDemo: grounded.text,
-    officialSourceNames: (grounded.sources ?? []).map(id => (SOURCES[id] ?? HUB_SOURCES[id])?.[0]).filter(Boolean),
   };
   const response = await fetch('/api/advisor', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, facts, language: hubProfiles.language }), signal,
+    body: JSON.stringify({ question, facts, history, language: hubProfiles.language, consent: true }), signal,
   });
-  if (!response.ok) throw new Error('Advisor service unavailable.');
+  if (!response.ok) {
+    const error = new Error('Advisor service unavailable.');
+    error.status = response.status;
+    throw error;
+  }
   const result = await response.json();
-  if (typeof result.reply !== 'string' || !result.reply.trim()) throw new Error('Advisor returned no reply.');
-  return result.reply.trim();
+  if (typeof result?.reply !== 'string' || !result.reply.trim() || result.reply.length > 5000) {
+    throw new Error('Advisor returned an invalid reply.');
+  }
+  const sources = Array.isArray(result.sources)
+    ? result.sources.filter(id => typeof id === 'string' && Object.hasOwn(CreditPathKnowledge.sources, id)) : [];
+  return { reply: result.reply.trim(), sources };
 }
 
-async function handleAdvisorQuestion(value, prompt = '') {
-  const question = value.trim().slice(0, 300);
+function builtInReply(question, data, history) {
+  const retrieved = CreditPathKnowledge.retrieve(question, history, advisorDirectory);
+  const guideQuestion = advisorQuestionForGuide(question);
+  // Keep published equivalencies and personal credit decisions in the existing matching engine.
+  const courseCodes = Array.from(guideQuestion.toUpperCase().matchAll(CODE_PATTERN), item => courseCode(item[0])).filter(Boolean);
+  const origin = COLLEGES[state.journey.origin];
+  const destination = COLLEGES[data.track.campus];
+  const knownOrigin = CreditPathKnowledge.institutions(origin.name + ' ' + origin.short, advisorDirectory);
+  const knownDestination = CreditPathKnowledge.institutions(destination.name + ' ' + destination.short, advisorDirectory);
+  const namesOriginOnly = !retrieved.namedTarget && knownOrigin.some(school => school.id === retrieved.school?.id);
+  const foreignRoute = retrieved.explicitUnknown || retrieved.school && !namesOriginOnly &&
+    !knownDestination.some(school => school.id === retrieved.school.id);
+  const unconfirmedRoute = !retrieved.school && /\b(?:from|to|at)\s+(?!(?:my|this|the)\b)/iu
+    .test(question.replace(/\b(?:want|need|going|how) to\b/gi, ''));
+  if (courseCodes.length && !foreignRoute && !unconfirmedRoute) {
+    return { ...advisorAnswer(guideQuestion, data), planFinding: true };
+  }
+  const academic = CreditPathKnowledge.localAnswer(retrieved, hubProfiles.language);
+  const fafsaFollowUp = /\bfafsa\b/i.test(history.at(-1) ?? '') &&
+    /\b(status|processed|submitted|submission summary|estado|resumen)\b/i.test(guideQuestion);
+  const aid = aidAdvisorAnswer(fafsaFollowUp ? guideQuestion + ' FAFSA' : guideQuestion);
+  if (academic && (retrieved.records.length || !aid)) return academic;
+  if (aid && !/\b(compare|estimate|budget|tuition cost|plan cost)\b/i.test(guideQuestion)) return aid;
+  if (academic) return academic;
+  if (/\b(my|current|here|this plan|next semester)\b/i.test(guideQuestion) ||
+      /\b(cost|tuition|budget|semester|review)\b/i.test(guideQuestion)) {
+    const plan = advisorAnswer(guideQuestion, data);
+    if (plan) return { ...plan, planFinding: true };
+  }
+  if (aid) return aid;
+  const spanish = hubProfiles.language === 'es';
+  return {
+    text: retrieved.educational
+      ? spanish ? '¿Qué universidad, carrera o curso quieres consultar? Con ese dato puedo buscar la fuente pertinente.'
+        : 'Which college, program, or course are you asking about? That will help identify the relevant requirements or next step.'
+      : spanish ? 'Esa pregunta está fuera del ámbito de la orientación académica.'
+        : 'That question is outside the scope of academic advising.',
+    sources: [],
+    localOnly: !retrieved.educational,
+  };
+}
+
+async function handleAdvisorQuestion(value) {
+  const question = CreditPathPrivacy.redact(value);
   if (!question || advisorRequest) return;
-  const data = current();
   const thread = currentThread();
   const profile = hubProfiles.active;
-  const guideQuestion = prompt || advisorQuestionForGuide(question);
-  const localAnswer = aidAdvisorAnswer(guideQuestion) ?? advisorAnswer(guideQuestion, data);
-  const answer = { type: 'advisor', ...localAnswer, mode: 'guide' };
-  thread.messages.push({ type: 'user', text: question, prompt }, answer);
-  if (thread.messages.length > 40) thread.messages.splice(2, 2);
-  byId('chat-question').value = '';
-  byId('chat-question').focus({ preventScroll: true });
-  if (!liveAdvisorEnabled) {
-    renderAdvisor();
-    return;
-  }
+  const history = thread.messages.filter(message => message.type === 'user' && !message.private && !message.navigation)
+    .slice(-4).map(message => CreditPathPrivacy.redact(message.text, 350));
   const controller = new AbortController();
   advisorRequest = controller;
-  answer.mode = 'pending';
-  answer.text = '';
-  renderAdvisor();
+  const navigation = CreditPathNavigation.guide(question, advisorEnvironment());
+  const privateQuestion = CreditPathPrivacy.blocked(value);
+  const answer = { type: 'advisor', mode: 'pending' };
+  thread.messages.push({ type: 'user', text: privateQuestion ? t('advisorDocumentOmitted') : question, private: privateQuestion, navigation: Boolean(navigation) }, answer);
+  if (thread.messages.length > 40) thread.messages.splice(0, thread.messages.length - 40);
+  byId('chat-question').value = '';
+  byId('chat-question').focus({ preventScroll: true });
   try {
-    answer.text = await sendLiveQuestion(question, localAnswer, data,
-      AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]));
-    answer.mode = 'connected';
-  } catch {
-    answer.text = localAnswer.text;
-    answer.mode = controller.signal.aborted ? 'guide' : 'fallback';
+    if ((!navigation || /\?\s+\S/u.test(question)) && !privateQuestion) {
+      renderAdvisor();
+      await advisorDirectoryReady;
+    }
+    if (controller.signal.aborted || profile !== hubProfiles.active) {
+      Object.assign(answer, { mode: 'guide', text: t('advisorCanceled') });
+      return;
+    }
+    const data = current();
+    const parts = (question).split(/(?<=\?)\s+(?=\S)/u).slice(0, 4);
+    const mixed = parts.length > 1 && !privateQuestion ? parts.map(part =>
+      CreditPathNavigation.guide(part, advisorEnvironment()) ?? builtInReply(part, data, history)) : null;
+    const combined = mixed ? {
+      text: mixed.map(item => item.text).join('\n\n'),
+      sources: [...new Set(mixed.flatMap(item => item.sources ?? []))],
+      actions: [...new Set(mixed.flatMap(item => item.actions ?? []))],
+      planFinding: mixed.some(item => item.planFinding),
+      localOnly: mixed.some(item => item.localOnly),
+    } : null;
+    const local = privateQuestion
+      ? { text: t('advisorPrivateInput'), sources: [] }
+      : combined ?? navigation ?? builtInReply(question, data, history);
+    Object.assign(answer, local, { mode: 'guide' });
+    if (!liveAdvisorEnabled || navigation || privateQuestion || local.planFinding || local.localOnly) return;
+
+    answer.mode = 'pending';
+    renderAdvisor();
+    try {
+      const result = await sendLiveQuestion(question, data, history,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]));
+      delete answer.courseSections;
+      Object.assign(answer, { text: result.reply, mode: 'connected',
+        sources: [...new Set([...local.sources, ...result.sources])] });
+    } catch (error) {
+      answer.mode = controller.signal.aborted ? 'guide' : 'fallback';
+      if (error.status === 429) answer.rateLimited = true;
+      else if (!controller.signal.aborted) answer.retry = question;
+    }
   } finally {
-    advisorRequest = null;
+    if (advisorRequest === controller) advisorRequest = null;
     if (profile === hubProfiles.active && activeTab === 'advisor') renderAdvisor();
   }
 }
@@ -4335,7 +4457,8 @@ function startHub() {
   observeWorkspaceCopy();
   setupSemesterPlanning();
   setupWorkspaceTools();
-  Object.assign(SOURCES, HUB_SOURCES);
+  Object.assign(SOURCES, HUB_SOURCES, CreditPathKnowledge.sources);
+  advisorDirectoryReady = readAdvisorDirectory();
   byId('toggle-sidebar').addEventListener('click', () => {
     const isOpen = byId('sidebar').classList.toggle('is-open');
     byId('toggle-sidebar').setAttribute('aria-expanded', String(isOpen));
@@ -4476,6 +4599,7 @@ function startHub() {
   });
   byId('use-live-advisor').addEventListener('change', event => {
     liveAdvisorEnabled = event.target.checked && liveAdvisorAvailable;
+    if (!liveAdvisorEnabled) advisorRequest?.abort();
     renderAdvisorMode();
   });
   checkAdvisorService();
@@ -4880,6 +5004,12 @@ function renderPrintPlan() {
       ${escapeHtml(uiText(hubState.aidDone.includes(id) ? 'Completed' : 'To do'))}</li>`).join('')}</ul>`;
 }
 
+function showPlanFileDialog() {
+  byId('plan-file-input').value = '';
+  byId('plan-file-feedback').textContent = '';
+  byId('plan-file-dialog').showModal();
+}
+
 function setupWorkspaceTools() {
   const dialog = byId('plan-file-dialog');
   document.querySelector('.skip-link').addEventListener('click', event => {
@@ -4887,11 +5017,7 @@ function setupWorkspaceTools() {
     byId('planner').focus({ preventScroll: true });
     byId('planner').scrollIntoView();
   });
-  byId('plan-file-button').addEventListener('click', () => {
-    byId('plan-file-input').value = '';
-    byId('plan-file-feedback').textContent = '';
-    dialog.showModal();
-  });
+  byId('plan-file-button').addEventListener('click', showPlanFileDialog);
   byId('plan-file-close').addEventListener('click', () => dialog.close());
   byId('export-plan').addEventListener('click', backupWorkspace);
   byId('plan-import-form').addEventListener('submit', importWorkspace);
@@ -7438,23 +7564,53 @@ function showMessages(messages) {
     }
     if (message.mode === 'pending') return box;
     const paragraph = document.createElement('p');
-    if (message.type === 'user' || message.mode === 'connected' || message.courseSections) {
+    if (message.type === 'user' || message.mode === 'connected' || message.courseSections || index === 0) {
       paragraph.dataset.originalContent = '';
     }
-    paragraph.textContent = message.prompt ? uiText(message.prompt) : message.courseSections
+    paragraph.textContent = message.courseSections
       ? message.courseSections.map(parts => parts.map(localizeUiProse).join('')).join('\n\n')
       : message.text;
     box.append(paragraph);
+    if (message.rateLimited) {
+      const limit = document.createElement('p');
+      limit.className = 'help';
+      limit.textContent = t('advisorLimit');
+      box.append(limit);
+    }
     if (message.sources?.length) {
       const links = document.createElement('p');
       links.className = 'help';
-      links.innerHTML = [...new Set(message.sources)].map(sourceLink).join(' · ');
+      links.innerHTML = [...new Set(message.sources)].filter(id => Object.hasOwn(SOURCES, id)).map(sourceLink).join(' · ');
       box.append(links);
     }
     if (message.type === 'advisor' && index > 0) {
       const actions = document.createElement('div');
       actions.className = 'actions';
-      if (message.tab) {
+      for (const id of message.actions ?? []) {
+        const feature = CreditPathNavigation.resolve(id, advisorEnvironment());
+        if (!feature) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'text-button';
+        button.textContent = t('advisorShowMe').replace('{0}', feature.name);
+        button.dataset.originalContent = '';
+        button.addEventListener('click', () => {
+          if (!CreditPathNavigation.show(id, advisorEnvironment())) {
+            byId('advisor-service-status').textContent = t('advisorControlUnavailable');
+          }
+        });
+        actions.append(button);
+      }
+      if (message.retry && liveAdvisorEnabled) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'text-button';
+        retry.textContent = t('advisorRetry');
+        retry.disabled = Boolean(advisorRequest);
+        retry.addEventListener('click', () => handleAdvisorQuestion(message.retry));
+        actions.append(retry);
+      }
+      if (message.tab && NAV_LINKS.has(message.tab)) {
         const link = document.createElement('button');
         link.type = 'button';
         link.className = 'text-button';
@@ -7477,7 +7633,8 @@ function showMessages(messages) {
         const vote = document.createElement('button');
         vote.type = 'button';
         vote.className = 'text-button';
-        vote.textContent = label;
+        vote.dataset.originalContent = '';
+        vote.textContent = t(label === 'Helpful' ? 'advisorHelpful' : 'advisorNeedsWork');
         vote.dataset.advisorVote = label;
         vote.setAttribute('aria-pressed', String(message.vote === label));
         vote.addEventListener('click', () => {
@@ -7499,29 +7656,18 @@ function renderAdvisor() {
   const data = current();
   const { track, matches } = data;
   const origin = COLLEGES[state.journey.origin].short;
-  showMessages([chatIntroduction(data), ...currentThread().messages]);
+  const messages = currentThread().messages;
+  showMessages(messages.length ? messages : [chatIntroduction()]);
   renderThreadList();
   renderAdvisorMode();
-  const pending = matches.find(course => course.status === 'pending' && !course.coveredBy);
-  const sampleCourse = pending?.code ?? matches[0]?.code ?? (track.academy && supportsBmccRoute() ? 'ACC 122' : '');
-  const prompts = [
-    sampleCourse ? 'How does ' + sampleCourse + ' count?' : 'Which credits need review?',
-    'What should I take next semester?',
-    'What would my plan cost?',
-    'What financial aid can I explore?',
-    'How do I check my FAFSA status?',
-    'How do I prepare a SAP appeal?',
-  ];
-  byId('chat-prompts').innerHTML = prompts.map(question =>
-    `<button type="button" class="button secondary" data-advisor-prompt="${escapeHtml(question)}" ${advisorRequest ? 'disabled' : ''}>${escapeHtml(uiText(question))}</button>`
-  ).join('');
+  byId('chat-question').placeholder = t('advisorPlaceholder');
   byId('chat-form').querySelector('button[type=submit]').disabled = !!advisorRequest;
   byId('advisor-context').innerHTML = `<h3>Your current plan</h3><dl>
     <div><dt>College route</dt><dd>${origin === track.short ? track.short : origin + ' → ' + track.short}</dd></div>
     <div><dt>Program</dt><dd>${track.program}</dd></div>
     <div><dt>Reviewed courses</dt><dd>${matches.length}</dd></div>
   </dl>
-  <div class="source-actions">${['explorer', 'fafsa', 'tap', 'dream'].map(sourceLink).join('')}</div>
+  <div class="source-actions">${['cpDirectory', 'cpCuny', 'cpSuny', 'fafsa', 'tap'].map(sourceLink).join('')}</div>
   <button type="button" class="text-button" data-open-tab="email" data-email-purpose="transfer">${escapeHtml(t('draftAdvisorEmail'))}</button>`;
 }
 
@@ -7625,19 +7771,13 @@ function advisorAnswer(question, data) {
     if (needsReview.length) parts.push('Check these courses with the receiving college: ' + needsReview.slice(0, 8).map(course => course.code).join(', ') + (needsReview.length > 8 ? ', and the others marked for review in your Semester Plan.' : '.'));
     return { text: parts.join(' '), sources: [track.campus === 'vaughn' ? track.contactSource : 'explorer'], tab: 'plan' };
   }
-  return { text: 'I can help with a course match, your semester and budget estimates, or aid steps. Try a course code like ENG 101 or ask about FAFSA, TAP, scholarships, or SAP appeals.', sources: [] };
+  return null;
 }
 
 byId('chat-form').addEventListener('submit', event => {
   event.preventDefault();
   handleAdvisorQuestion(byId('chat-question').value);
 });
-byId('chat-prompts').addEventListener('click', event => {
-  const prompt = event.target.closest('[data-advisor-prompt]')?.dataset.advisorPrompt;
-  if (prompt) handleAdvisorQuestion(uiText(prompt), prompt);
-});
-
-
 
 const creditPathReaderAssets = Object.create(null);
 
@@ -7665,7 +7805,7 @@ async function loadScript(url) {
 }
 
 async function loadReaderAssets(type) {
-  await loadScript('assets/course-' + type + '.js');
+  await loadScript('course-' + type + '.js');
   const assets = creditPathReaderAssets[type];
   delete creditPathReaderAssets[type];
   if (!assets) throw new Error('Course reader assets are unavailable.');
