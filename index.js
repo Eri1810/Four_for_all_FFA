@@ -228,6 +228,11 @@ export default {
     }
     const asset = pathname === '/course-ocr.js' || pathname === '/course-pdf.js' ? '/assets' + pathname : pathname;
     if (Object.hasOwn(STATIC_ASSETS, asset)) {
+    if (asset.startsWith('/transcript/samples/')) {
+      const types = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
+      return pageAsset(request, Uint8Array.from(atob(STATIC_ASSETS[asset]), char => char.charCodeAt(0)),
+        types[asset.split('.').at(-1)], 'no-cache');
+    }
       const type = asset.endsWith('.json') ? 'application/json' : 'text/javascript';
       return pageAsset(request, STATIC_ASSETS[asset], type + '; charset=utf-8', 'no-cache');
     }

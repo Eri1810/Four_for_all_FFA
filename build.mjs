@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('./', import.meta.url);
 const assetPaths = {
+  '/transcript/parser.js': 'transcript/parser.js',
   '/assets/course-ocr.js': 'course-ocr.js',
   '/assets/course-pdf.js': 'course-pdf.js',
   '/advisor/navigation.js': 'advisor/navigation.js',
@@ -12,11 +13,14 @@ const assetPaths = {
   '/advisor/knowledge.js': 'advisor/knowledge.js',
   '/advisor/institutions.json': 'advisor/institutions.json',
 };
+for (const name of ['text-transcript.pdf', 'scanned-transcript.pdf', 'portal.png', 'degree-audit.pdf', 'overlap.jpg', 'overlap.webp', 'mixed-transcript.pdf']) {
+  assetPaths['/transcript/samples/' + name] = 'transcript/samples/' + name;
+}
 const [homepage, photo, worker, ...assets] = await Promise.all([
   readFile(new URL('index.html', root), 'utf8'),
   readFile(new URL('campus-library.webp', root)),
   readFile(new URL('index.js', root), 'utf8'),
-  ...Object.values(assetPaths).map(path => readFile(new URL(path, root), 'utf8')),
+  ...Object.values(assetPaths).map(path => readFile(new URL(path, root), path.startsWith('transcript/samples/') ? 'base64' : 'utf8')),
 ]);
 
 const embeddedAssets = [
