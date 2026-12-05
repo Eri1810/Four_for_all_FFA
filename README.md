@@ -1,2 +1,11 @@
-# Four_for_all_FFA
-CreditPath is a multilingual college planning hub for NYC students. Explore CUNY programs, build a semester plan, see how transfer credits may count toward your degree, compare tuition and living costs, track financial aid and deadlines, and get guidance from an AI advisor.
+# CreditPath Demo 10
+
+Preview the site locally from this directory.
+
+    python3 -m http.server 8000 --directory public
+
+Open http://localhost:8000 in a browser.
+
+The local site includes college and transfer planning, semester costs, aid resources, and the built-in AI Advisor guide. Open Plan files to import or export a JSON plan or print a PDF summary.
+
+For the hosted build, run `node scripts/build.mjs`. The output is `dist/server/index.js`. Connected AI uses a server-side API credential and the D1 binding in the hosting manifest. A separate deployment needs its own Site project ID.
