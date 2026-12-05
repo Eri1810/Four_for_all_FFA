@@ -1457,6 +1457,10 @@ dialog::backdrop { background: #142e257a; }
           <div class="content-grid email-grid">
             <div class="panel draft">
               <p class="recipient"><span>To</span> <strong id="email-recipient"></strong></p>
+              <div id="email-prompt-field">
+                <label class="field" for="email-prompt" data-i18n="emailPrompt">What would you like to ask your advisor?</label>
+                <input id="email-prompt" type="text" maxlength="360" autocomplete="off">
+              </div>
               <label class="field" for="email-subject">Subject</label>
               <input id="email-subject" type="text" maxlength="200">
               <label class="field body-label" for="email-body">Message</label>
@@ -2339,6 +2343,9 @@ const HUB_COPY = {
     "AI kết nối nhận câu hỏi của bạn, tối đa bốn câu hỏi gần đây trong cuộc trò chuyện này cùng với lộ trình đại học và chương trình của bạn. Không nhập thông tin cá nhân.",
     "ချိတ်ဆက်ထားသော AI သည် သင့်မေးခွန်း၊ ဤစကားဝိုင်းရှိ မကြာသေးမီမေးခွန်း လေးခုအထိနှင့် သင့်ကောလိပ်လမ်းကြောင်း၊ သင်တန်းအစီအစဉ်ကို လက်ခံရရှိပါမည်။ ကိုယ်ရေးအချက်အလက်များ မထည့်ပါနှင့်။",
   ],
+  emailPrompt: ['What would you like to ask your advisor?', '¿Qué quieres preguntarle a tu asesor?', 'Que souhaitez-vous demander à votre conseiller ?', '您想向学业顾问咨询什么？', 'Bạn muốn hỏi cố vấn điều gì?', 'အကြံပေးကို ဘာမေးလိုပါသလဲ။'],
+  emailReplace: ['Replace your edits with a rebuilt draft?', '¿Reemplazar tus cambios con un nuevo borrador?', 'Remplacer vos modifications par un nouveau brouillon ?', '用重新生成的草稿替换您的修改？', 'Thay phần bạn đã sửa bằng bản nháp mới?', 'သင်ပြင်ထားသည်ကို မူကြမ်းအသစ်ဖြင့် အစားထိုးမလား။'],
+  emailManualCopy: ['Copy the selected message and the subject separately, or open the draft in your email app.', 'Copia el mensaje seleccionado y el asunto por separado, o abre el borrador en tu aplicación de correo.', 'Copiez séparément le message sélectionné et l’objet, ou ouvrez le brouillon dans votre messagerie.', '请分别复制选中的正文和主题，或在邮件应用中打开草稿。', 'Hãy sao chép riêng nội dung đã chọn và tiêu đề, hoặc mở bản nháp trong ứng dụng email.', 'ရွေးထားသောစာနှင့် အကြောင်းအရာကို သီးခြားကူးပါ သို့မဟုတ် အီးမေးလ်အက်ပ်တွင် ဖွင့်ပါ။'],
   advisorGreeting: ["Hi! I'm your CreditPath Academic Advisor. How can I help you with your college journey today?", "¡Hola! Soy tu asesor académico de CreditPath. ¿Cómo puedo ayudarte hoy con tus estudios?", "Bonjour ! Je suis votre conseiller pédagogique CreditPath. Comment puis-je vous aider dans votre parcours aujourd’hui ?", "你好！我是你的 CreditPath 学业顾问。今天我可以怎样帮助你规划大学之路？", "Chào bạn! Tôi là cố vấn học tập CreditPath của bạn. Hôm nay tôi có thể giúp gì cho hành trình đại học của bạn?", "မင်္ဂလာပါ။ ကျွန်ုပ်က CreditPath ပညာရေးအကြံပေးပါ။ သင့်ကောလိပ်ခရီးအတွက် ဒီနေ့ ဘာကူညီပေးရမလဲ။"],
   advisorPlaceholder: ["Ask me anything about your college journey...", "Pregúntame sobre tu trayectoria universitaria...", "Posez-moi vos questions sur votre parcours universitaire…", "有任何大学规划问题，都可以问我…", "Hãy hỏi tôi về hành trình đại học của bạn...", "သင့်ကောလိပ်ပညာရေးအကြောင်း မေးနိုင်ပါတယ်…"],
   advisorUnavailable: ["Connected AI is unavailable. You can still use the built-in guide.", "La IA conectada no está disponible. Aún puedes usar la guía integrada.", "L’IA connectée est indisponible. Vous pouvez utiliser le guide intégré.", "联网 AI 不可用，你仍可使用内置指南。", "AI kết nối hiện không khả dụng. Bạn vẫn có thể dùng hướng dẫn tích hợp.", "ချိတ်ဆက်ထားသည့် AI ကို မရနိုင်သေးပါ။ ပါဝင်ပြီးသား လမ်းညွှန်ကို သုံးနိုင်ပါတယ်။"],
@@ -3295,6 +3302,20 @@ const UI_ROWS = [
   ["If I apply through the BMCC–Baruch Business Academy, could you confirm how this plan applies to Zicklin’s entry requirements?", "Si solicito el ingreso por la BMCC–Baruch Business Academy, ¿podrían confirmar cómo cumple este plan los requisitos de ingreso de Zicklin?", "Si je postule via la BMCC–Baruch Business Academy, pourriez-vous préciser comment ce plan répond aux conditions d’admission de Zicklin ?", "如果我通过 BMCC–Baruch Business Academy 申请，请确认此计划如何满足 Zicklin 的入学要求。", "Nếu nộp qua BMCC–Baruch Business Academy, xin xác nhận kế hoạch này đáp ứng yêu cầu đầu vào của Zicklin ra sao.", "BMCC–Baruch Business Academy မှ လျှောက်ပါက ဤအစီအစဉ်က Zicklin ဝင်ခွင့်လိုအပ်ချက်များကို မည်သို့ဖြည့်ဆည်းနိုင်သလဲ အတည်ပြုပေးပါ။"],
   ["Transfer credit confirmation for {0} · {1}", "Confirmación del crédito de {0} · {1}", "Confirmation du crédit de {0} · {1}", "确认 {0} 的转学分 · {1}", "Xác nhận tín chỉ chuyển tiếp cho {0} · {1}", "{0} လွှဲပြောင်းခရက်ဒစ် အတည်ပြုရန် · {1}"],
   ["Transfer credit confirmation for {0}", "Confirmación de créditos de transferencia para {0}", "Confirmation des crédits transférés pour {0}", "确认 {0} 的转学分", "Xác nhận tín chỉ chuyển tiếp cho {0}", "{0} အတွက် လွှဲပြောင်းခရက်ဒစ် အတည်ပြုရန်"],
+  ["Calculus", "Cálculo", "Calcul différentiel et intégral", "微积分", "Giải tích", "ကဲလ်ကူလပ်"],
+  ["Economics", "Economía", "Économie", "经济学", "Kinh tế học", "စီးပွားရေးပညာ"],
+  ["Could you confirm how credits in {0} would apply toward my degree?", "¿Podrían confirmar cómo contarían los créditos de {0} para mi título?", "Pourriez-vous confirmer comment les crédits en {0} seraient pris en compte dans mon diplôme ?", "请问{0}学分会如何计入我的学位？", "Xin xác nhận tín chỉ {0} được tính vào bằng của tôi như thế nào.", "{0} ခရက်ဒစ်များကို ဘွဲ့အတွက် မည်သို့ ထည့်တွက်မည်ကို အတည်ပြုပေးနိုင်ပါသလား။"],
+  ["Could you advise me on the following? {0}", "¿Podrían orientarme sobre lo siguiente? {0}", "Pourriez-vous me conseiller sur le point suivant ? {0}", "请问您能就以下问题给我一些建议吗？{0}", "Xin tư vấn cho tôi về vấn đề sau. {0}", "အောက်ပါအကြောင်းအရာကို အကြံပေးနိုင်ပါသလား။ {0}"],
+  ["Could you advise me on [specific question]?", "¿Podrían orientarme sobre [pregunta específica]?", "Pourriez-vous me conseiller sur [question précise] ?", "请问您能就［具体问题］给我一些建议吗？", "Xin tư vấn cho tôi về [câu hỏi cụ thể].", "[သီးခြားမေးခွန်း] အတွက် အကြံပေးနိုင်ပါသလား။"],
+  ["Hello {0} team,", "Hola, equipo de {0}:", "Bonjour à l’équipe de {0},", "{0}团队，你好！", "Kính gửi bộ phận {0},", "{0} အဖွဲ့ခင်ဗျာ၊"],
+  ["Graduate admissions", "Admisión a posgrado", "Admission aux études supérieures", "研究生招生", "Tuyển sinh sau đại học", "ဘွဲ့လွန်ဝင်ခွင့်"],
+  ["Academic advising", "Asesoría académica", "Orientation universitaire", "学业咨询", "Tư vấn học tập", "ပညာရေးအကြံပေး"],
+  ["I plan to study {0} at {1}.", "Planeo estudiar {0} en {1}.", "Je prévois d’étudier en {0} à {1}.", "我计划在 {1} 攻读 {0}。", "Tôi dự định học {0} tại {1}.", "{1} တွင် {0} တက်ရန် စီစဉ်ထားပါသည်။"],
+  ["I am planning a transfer.", "Estoy planeando transferirme.", "Je prévois de changer d’établissement.", "我正在计划转学。", "Tôi đang dự định chuyển trường.", "ကျောင်းပြောင်းရန် စီစဉ်နေပါသည်။"],
+  ["I am interested in studying at {0}.", "Me interesa estudiar en {0}.", "Je souhaite étudier à {0}.", "我有意在 {0} 就读。", "Tôi muốn theo học tại {0}.", "{0} တွင် သင်ယူလိုပါသည်။"],
+  ["My sending college is {0}.", "Mi institución de origen es {0}.", "Mon établissement d’origine est {0}.", "我的原就读院校是 {0}。", "Trường gửi của tôi là {0}.", "ကျွန်ုပ်၏ မူလကောလိပ်မှာ {0} ဖြစ်ပါသည်။"],
+  ["My current plan lists {0} at {1}.", "Mi plan actual incluye {0} en {1}.", "Mon projet actuel prévoit {0} à {1}.", "我目前的计划包括在 {1} 修读 {0}。", "Kế hoạch hiện tại của tôi gồm {0} tại {1}.", "လက်ရှိအစီအစဉ်တွင် {1} ၌ {0} တက်ရန် ပါဝင်ပါသည်။"],
+  ["Official college contact information", "Contacto oficial de la universidad", "Coordonnées officielles de l’établissement", "院校官方联系方式", "Thông tin liên hệ chính thức của trường", "ကျောင်း၏ တရားဝင်ဆက်သွယ်ရန်အချက်အလက်"],
   ["Hello {0} advising team,", "Hola, equipo de asesoría de {0}:", "Bonjour à l’équipe d’orientation de {0},", "{0} 的学业顾问团队，你好！", "Kính gửi nhóm cố vấn {0},", "{0} အကြံပေးအဖွဲ့ခင်ဗျာ၊"],
   ["I plan to finish {0} at {1} before transferring to {2} for {3}. I would appreciate your help reviewing my courses.", "Planeo terminar {0} en {1} antes de transferirme a {2} para estudiar {3}. Agradecería su ayuda para revisar mis materias.", "Je prévois de terminer {0} à {1} avant de poursuivre {3} à {2}. Je vous serais reconnaissant de m’aider à examiner mes cours.", "我计划先在 {1} 完成 {0}，再转入 {2} 攻读 {3}。希望您能帮我核对已修课程。", "Tôi dự định hoàn thành {0} tại {1}, sau đó chuyển đến {2} để học {3}. Mong quý trường giúp xem xét các môn của tôi.", "{1} တွင် {0} ပြီးလျှင် {3} အတွက် {2} သို့ ပြောင်းရန် စီစဉ်ထားပါသည်။ တက်ခဲ့သော ဘာသာရပ်များကို စစ်ဆေးပေးစေလိုပါသည်။"],
   ["I plan to study {0} at {1}. Could you help me see how my courses from {2} would apply?", "Planeo estudiar {0} en {1}. ¿Podrían indicarme cómo se aplicarían mis materias de {2}?", "Je prévois d’étudier en {0} à {1}. Pourriez-vous m’aider à voir comment les cours suivis à {2} seraient pris en compte ?", "我计划在 {1} 攻读 {0}。请问我在 {2} 修读的课程可以如何计入？", "Tôi dự định học {0} tại {1}. Xin cho biết các môn tôi học ở {2} có thể được tính như thế nào.", "{1} တွင် {0} တက်ရန် စီစဉ်ထားပါသည်။ {2} တွင် တက်ခဲ့သော ဘာသာရပ်များကို မည်သို့ ထည့်တွက်နိုင်သလဲ ပြောပြပေးပါ။"],
@@ -3347,9 +3368,9 @@ function uiLocale() {
   return UI_LOCALES[document.documentElement.lang] ?? UI_LOCALES.en;
 }
 
-function uiText(english, values) {
+function uiText(english, values, language = document.documentElement.lang) {
   if (typeof english !== 'string' || !english) return english;
-  const index = Math.max(0, HUB_LANGUAGES.indexOf(document.documentElement.lang));
+  const index = Math.max(0, HUB_LANGUAGES.indexOf(language));
   const compact = english.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
   const exact = uiExact.get(uiKey(english));
   const format = (text, args) => text.replace(/\{(\d+)\}/g, (marker, i) => args[i] ?? marker);
@@ -3362,7 +3383,7 @@ function uiText(english, values) {
     const match = pattern.exec(compact);
     if (!match) continue;
     const args = [];
-    order.forEach((id, i) => { args[id] = uiText(match[i + 1]); });
+    order.forEach((id, i) => { args[id] = uiText(match[i + 1], undefined, language); });
     return english.replace(english.trim(), () => format(row[index], args));
   }
   return english;
@@ -3669,6 +3690,7 @@ function setupSemesterPlanning() {
 <script src="advisor/knowledge.js"></script>
 <script src="advisor/privacy.js"></script>
 <script src="advisor/navigation.js"></script>
+<script src="advisor/email.js"></script>
 <script id="creditpath-hub">
 const HUB_KEY = 'creditpath-student-hub-v1';
 const LEGACY_KEY = 'creditpath-cuny-v1';
@@ -3867,7 +3889,6 @@ function applyWorkspace(plan, aid) {
   dirtyDrafts.clear();
   clearEmailDrafts();
   planConfirmationCode = '';
-  emailConfirmationCode = '';
   byId('appeal-text').value = '';
   byId('loan-form').reset();
   byId('loan-result').replaceChildren();
@@ -4378,6 +4399,7 @@ async function handleAdvisorQuestion(value) {
   const navigation = CreditPathNavigation.guide(question, advisorEnvironment());
   const privateQuestion = CreditPathPrivacy.blocked(value);
   const answer = { type: 'advisor', mode: 'pending' };
+  const route = emailRouteKey();
   thread.messages.push({ type: 'user', text: privateQuestion ? t('advisorDocumentOmitted') : question, private: privateQuestion, navigation: Boolean(navigation) }, answer);
   if (thread.messages.length > 40) thread.messages.splice(0, thread.messages.length - 40);
   byId('chat-question').value = '';
@@ -4390,6 +4412,10 @@ async function handleAdvisorQuestion(value) {
     if (controller.signal.aborted || profile !== hubProfiles.active) {
       Object.assign(answer, { mode: 'guide', text: t('advisorCanceled') });
       return;
+    }
+    if (!privateQuestion && !navigation) {
+      const context = emailQuestionContext(CreditPathEmail.request(question, hubProfiles.language).text);
+      if (context.topic) answer.emailResearch = { id: ++emailActivityId, route, context };
     }
     const data = current();
     const parts = (question).split(/(?<=\?)\s+(?=\S)/u).slice(0, 4);
@@ -4523,6 +4549,9 @@ function startHub() {
     byId('aid-budget-status').textContent = saved ? t('budgetSaved') : 'Aid totals updated for this session.';
   });
   byId('scholarship-search').addEventListener('input', renderScholarships);
+  byId('scholarship-search').addEventListener('change', event => {
+    if (event.target.value.trim()) recordEmailResearch({ topic: 'aid', codes: [], schools: [] });
+  });
   for (const id of ['scholarship-category', 'scholarship-saved']) byId(id).addEventListener('change', renderScholarships);
   byId('scholarship-cards').addEventListener('click', event => {
     const button = event.target.closest('[data-save-scholarship]');
@@ -4599,7 +4628,10 @@ function startHub() {
   });
   byId('use-live-advisor').addEventListener('change', event => {
     liveAdvisorEnabled = event.target.checked && liveAdvisorAvailable;
-    if (!liveAdvisorEnabled) advisorRequest?.abort();
+    if (!liveAdvisorEnabled) {
+      advisorRequest?.abort();
+      cancelEmailRequest();
+    }
     renderAdvisorMode();
   });
   checkAdvisorService();
@@ -6112,7 +6144,7 @@ function courseStatusMarkup(course) {
   const ariaLabel = t('confirmCourse').replace('{course}', course.code);
   const badge = pending
     ? `<button class="status pending confirmation-status" type="button" data-confirm-course="${escapeHtml(course.code)}"
-        aria-label="${escapeHtml(ariaLabel)}" aria-controls="plan-summary">${escapeHtml(t('needsConfirmation'))}</button>`
+        aria-label="${escapeHtml(ariaLabel)}" aria-controls="email-panel">${escapeHtml(t('needsConfirmation'))}</button>`
     : `<span class="status ${kind}">${escapeHtml(uiText(label))}</span>`;
   return `<span class="status-with-help">${badge}${termHelp(pending ? 'pending' : 'published')}</span>`;
 }
@@ -6235,7 +6267,6 @@ function renderWorkspace(tab = activeTab) {
   renderHero(track);
   renderSources(track);
   byId('milestone-field').hidden = state.active !== 'pilot';
-  byId('email-purpose-field').hidden = state.active !== 'pilot';
   activateTab(tab);
 }
 
@@ -6246,6 +6277,7 @@ function navTitle(tab) {
 }
 
 function activateTab(tab) {
+  if (tab !== 'email') cancelEmailRequest();
   activeTab = tab;
   for (const [name, link] of NAV_LINKS) {
     const active = name === tab;
@@ -6294,7 +6326,6 @@ function followLocation() {
   if (location.hash && !location.hash.startsWith('#/')) return;
   const tab = tabFromLocation();
   if (activeTab === tab) return;
-  if (tab === 'email') emailConfirmationCode = '';
   showTab(tab);
 }
 
@@ -6342,6 +6373,15 @@ byId('course-list').addEventListener('change', event => {
 });
 
 document.addEventListener('click', event => {
+  if (event.target.closest('#transfer-application .application-requirements') &&
+      state.transfer.target === state.active && state.transfer.campus === state.journey.origin) {
+    recordEmailResearch({ topic: 'admissions', codes: [], schools: [] });
+  }
+  const result = event.target.closest('[data-email-course]');
+  const course = event.target.closest('#course-list details > summary')?.closest('[data-course]');
+  if (activeTab === 'plan' && (result || course)) {
+    recordEmailCourse(result?.dataset.emailCourse ?? current().courses.find(row => row.id === course.dataset.course)?.code);
+  }
   const button = event.target.closest('button, a[data-tab], a[data-open-tab]');
   if (!button || event.defaultPrevented) return;
   if (button.matches('a') && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
@@ -6351,14 +6391,17 @@ document.addEventListener('click', event => {
     if (!course) return;
     planConfirmationCode = course.code;
     renderPlanSummary(data);
-    const action = byId('plan-email-action');
-    action.focus({ preventScroll: true });
-    action.scrollIntoView({ block: 'center', behavior: 'instant' });
+    recordEmailCourse(course.code);
+    openEmailDraft({ key: 'course:' + course.code, code: course.code });
     return;
   }
   if (button.dataset.emailPurpose) byId('email-purpose').value = button.dataset.emailPurpose;
   const tab = button.dataset.tab ?? button.dataset.openTab;
-  if (tab === 'email') emailConfirmationCode = button.dataset.confirmationDraft ?? '';
+  if (tab === 'email' && button.dataset.emailPurpose === 'transfer') {
+    const code = pendingCourse(current(), button.dataset.confirmationDraft)?.code;
+    openEmailDraft({ key: code ? 'course:' + code : 'plan', code });
+    return;
+  }
   if (tab) {
     event.preventDefault();
     openTab(tab);
@@ -6369,7 +6412,6 @@ document.addEventListener('click', event => {
     openTab('finance');
   }
   if (button.hasAttribute('data-request-quote')) {
-    emailConfirmationCode = '';
     byId('email-purpose').value = 'quote';
     openTab('email');
   }
@@ -6712,77 +6754,167 @@ function updateFinancePlaceholders() {
 }
 
 
-const emailDraftEdits = new Map();
+const emailDrafts = new Map();
+const emailContexts = new Map();
+const emailResearch = new Map();
+let emailActivityId = 0;
 let emailDraftKey = '';
+let emailRequest = null;
 let lastAppealDraft = '';
 
-function clearEmailDrafts() {
-  emailDraftEdits.clear();
-  emailDraftKey = '';
-  lastAppealDraft = '';
-  byId('email-body').value = '';
-  byId('email-subject').value = '';
+function cancelEmailRequest() {
+  emailRequest?.abort();
+  emailRequest = null;
 }
 
-function transferDraft(track, selected, matches, focused) {
-  const origin = COLLEGES[state.journey.origin]?.name ?? uiText('[Your college]');
-  const associate = associateBeforeTransfer();
-  const listed = new Map(selected.map(course => [course.code, { ...course, progress: course.completed ? 'completed' : 'planned' }]));
-  for (const course of matches) listed.set(course.code, course);
-  const courses = focused ? [focused] : [...listed.values()];
-  const courseLines = courses.map(course => {
+function emailRouteKey() {
+  return JSON.stringify([hubProfiles.active, state.active, state.journey.kind, state.journey.origin, state.journey.startProgram]);
+}
+
+function clearEmailDrafts() {
+  cancelEmailRequest();
+  emailDraftKey = '';
+  lastAppealDraft = '';
+  for (const id of ['email-prompt', 'email-body', 'email-subject']) byId(id).value = '';
+}
+
+function emailCourseCodes(text) {
+  return [...new Set([...text.toUpperCase().matchAll(CODE_PATTERN)].map(match => courseCode(match[0])).filter(Boolean))];
+}
+
+function emailQuestionContext(text) {
+  const topic = CreditPathEmail.topic(text);
+  if (!emailPlain(text)) return { topic, codes: [], schools: [] };
+  const codes = emailCourseCodes(text);
+  const subject = /calculus|cálculo|微积分|giải tích/iu.test(text) ? 'calculus'
+    : /economics|economía|économie|经济|kinh tế/iu.test(text) ? 'economics' : '';
+  const schools = CreditPathKnowledge.institutions(text, advisorDirectory);
+  const from = text.match(/\bfrom\s+(.+?)(?:\s+to\b|[?!.]|$)/iu)?.[1];
+  const sending = from && CreditPathKnowledge.institutions(from, advisorDirectory).at(-1);
+  const { namedTarget, explicitUnknown } = CreditPathKnowledge.retrieve(text, [], advisorDirectory);
+  return { topic: topic || (codes.length || subject ? 'credit' : ''), codes, subject, schools, sending, namedTarget, explicitUnknown };
+}
+
+function recordEmailResearch(context) {
+  emailResearch.set(emailRouteKey(), { id: ++emailActivityId, context });
+}
+
+function recordEmailCourse(code) {
+  if (code) recordEmailResearch({ topic: 'credit', codes: [code], schools: [] });
+}
+
+function emailActivity(route) {
+  const messages = currentThread().messages;
+  const chat = messages.findLast(message => message.emailResearch?.route === route)?.emailResearch;
+  const research = emailResearch.get(route);
+  return (chat && chat.id > (research?.id ?? 0) ? chat : research)?.context;
+}
+
+function emailPlain(value) {
+  if (!value || CreditPathPrivacy.blocked(value) ||
+      /\b(?:password|passcode|social security|student id|birth ?date|date of birth|street address|home address|lives? at|routing number|bank account|credit card|diagnos\w+|medical|immigration|passport|visa status|undocumented|ssn)\b|\b\d+\s+[\w .-]+\s(?:street|avenue|road|lane|drive|blvd|st\.|ave\.)\b/iu.test(value)) return '';
+  const safe = CreditPathPrivacy.redact(value, 360);
+  return safe === value.trim() && !/[<>\r\n]|https?:|www\./iu.test(safe) ? safe : '';
+}
+
+function openEmailDraft(context) {
+  emailContexts.set(emailRouteKey(), { ...context, thread: currentThread().id });
+  byId('email-purpose').value = 'transfer';
+  openTab('email');
+  polishEmail(activeEmail);
+}
+
+function transferDraft(data, focusedCode, prompt, activity, language, firstYear) {
+  const { track, stats, matches, courses } = data;
+  const text = (key, args) => uiText(key, args, language);
+  const explicit = Boolean(prompt);
+  const request = explicit ? emailQuestionContext(prompt) : activity;
+  const topic = request?.topic || (explicit ? '' : 'credit');
+  const origin = COLLEGES[state.journey.origin];
+  const knownOrigin = CreditPathKnowledge.institutions(origin.name + ' ' + origin.short, advisorDirectory);
+  const otherOrigin = request?.sending && !knownOrigin.some(item => item.id === request.sending.id);
+  const destination = request?.namedTarget ?? request?.schools?.findLast(school =>
+    school.id !== request?.sending?.id && !knownOrigin.some(item => item.id === school.id));
+  const knownTarget = CreditPathKnowledge.institutions(track.school + ' ' + track.short, advisorDirectory);
+  const unknownTarget = request?.explicitUnknown && !destination;
+  const otherSchool = Boolean(destination && !knownTarget.some(item => item.id === destination.id));
+  const activeDestination = !unknownTarget && !otherSchool;
+  const school = unknownTarget ? '' : otherSchool ? destination.name : track.school;
+  const program = activeDestination ? track.program : '';
+  const start = TRACKS[state.journey.startProgram];
+  const originProgram = !firstYear && !otherOrigin && start?.campus === state.journey.origin ? start.program : '';
+  const listed = new Map(otherOrigin ? [] : [...courses, ...matches].map(course => [course.code, course]));
+  const selected = [...new Set(stats.selected.map(course => course.code))];
+  const courseTopics = ['', 'credit', 'online', 'timing', 'together'];
+  const codes = (request?.codes?.length ? request.codes
+    : request?.subject ? [...listed.values()].filter(course => new RegExp(request.subject, 'i').test(course.name)).map(course => course.code)
+    : !explicit && focusedCode ? [focusedCode] : courseTopics.includes(topic) && !otherOrigin && activeDestination ? selected : []).filter(code => emailPlain(code));
+  const courseLines = codes.map(code => {
+    const course = listed.get(code);
+    if (!course) return '• ' + code;
     const progress = course.progress ?? (course.completed ? 'completed' : 'planned');
-    const details = [course.credits === null || course.credits === undefined ? uiText('Credits to confirm') : uiText('{0} credits', [course.credits]),
-      uiText(PROGRESS[progress])];
-    if (course.grade) details.push(uiText('Grade') + ' ' + course.grade);
-    if (course.status === 'pending') details.push(t('needsConfirmation'));
-    const courseLabel = [course.code, course.name].filter(Boolean).join(' ');
-    return '• ' + courseLabel + ' (' + details.join(', ') + ')';
-  }).join('\n') || '• ' + uiText('[Course code and name]');
-
-  const questions = focused ? [
-    uiText('Could you confirm how {0} applies to {1}, including whether it fulfills a requirement or counts as an elective?', [focused.code, track.program]),
-    uiText('Please let me know if a minimum grade or another course is required.'),
-  ] : [
-    uiText('Could you confirm which degree requirement each course fulfills or whether it counts as an elective?'),
-    uiText('Please tell me the minimum grades, any other conditions, and whether these credits could shorten my time at your college.'),
+    const details = [course.credits == null ? '' : text('{0} credits', [course.credits]), text(PROGRESS[progress])];
+    if (activeDestination && course.status === 'pending') details.push(text('Needs confirmation'));
+    const candidate = activeDestination && course.status !== 'declined'
+      ? course.receivingCodes?.join(' + ') || emailPlain(course.requirement) : '';
+    return '• ' + [code, emailPlain(course.name)].filter(Boolean).join(' ') +
+      ' (' + details.filter(Boolean).join(', ') + ')' +
+      (candidate ? ' — ' + text('My plan shows a possible match of {0}.', [candidate]) : '');
+  }).join('\n');
+  const wording = CreditPathEmail.words(topic, language);
+  const defaultWording = CreditPathEmail.words('credit', language);
+  const safePrompt = explicit ? emailPlain(prompt) : '';
+  const explicitQuestion = CreditPathEmail.exactQuestion(safePrompt);
+  const discipline = request?.subject === 'calculus' ? text('Calculus')
+    : request?.subject === 'economics' ? text('Economics') : '';
+  const disciplineQuestion = topic === 'credit' && discipline && !codes.length
+    ? text('Could you confirm how credits in {0} would apply toward my degree?', [discipline]) : '';
+  const generic = safePrompt
+    ? text('Could you advise me on the following? {0}', [safePrompt])
+    : text('Could you advise me on [specific question]?');
+  const question = explicitQuestion || disciplineQuestion || wording?.question || (explicit ? generic : defaultWording.question);
+  const title = wording?.subject ?? text('Academic advising');
+  const suffix = codes.length ? codes.slice(0, 3).join(', ') : discipline || program || school;
+  const introduction = program
+    ? text('I plan to study {0} at {1}.', [program, school])
+    : school ? text('I am interested in studying at {0}.', [school]) : text('I am planning a transfer.');
+  const sourceCollege = request?.sending?.name ?? (!firstYear && state.journey.origin !== 'other' ? origin.name : '');
+  const background = sourceCollege ? originProgram
+    ? text('My current plan lists {0} at {1}.', [originProgram, sourceCollege])
+    : text('My sending college is {0}.', [sourceCollege]) : '';
+  const parts = [
+    text('Hello {0} team,', [topic === 'aid' ? text('Financial aid') :
+      topic === 'graduate' ? text('Graduate admissions') : school || text('Academic advising')]),
+    [introduction, background].filter(Boolean).join(' '),
+    courseLines,
   ];
-  if (focused?.requirement) {
-    questions.push(uiText('My plan shows a possible match of {0}.', [focused.requirement]));
-  }
-  if (!focused && state.active === 'pilot') {
-    questions.push(uiText('Could you also confirm whether this plan would preserve eligibility for restricted ATP at 1,000 flight hours, assuming I meet the other requirements?'));
-  } else if (!focused && supportsAcademy(track)) {
-    questions.push(uiText('If I apply through the BMCC–Baruch Business Academy, could you confirm how this plan applies to Zicklin’s entry requirements?'));
-  }
-
+  const closing = text('Thank you,') + '\n' + text('[Your name]');
+  const address = activeDestination && !['aid', 'graduate', 'together', 'timing'].includes(topic) ? track.contact : '';
+  const directoryContact = unknownTarget ? null : destination ?? knownTarget[0];
+  const link = topic === 'aid' ? directoryContact?.financialAid
+    : topic === 'admissions' || topic === 'graduate'
+      ? (activeDestination ? COLLEGE_TRANSFER_ADMISSIONS[track.campus] || directoryContact?.admissions : directoryContact?.admissions)
+      : '';
   return {
-    to: track.contact,
-    subject: focused ? uiText('Transfer credit confirmation for {0} · {1}', [focused.code, track.program])
-      : uiText('Transfer credit confirmation for {0}', [track.program]),
-    body: [
-      uiText('Hello {0} advising team,', [track.school]),
-      associate
-        ? uiText('I plan to finish {0} at {1} before transferring to {2} for {3}. I would appreciate your help reviewing my courses.',
-            [associate.program, origin, track.school, track.program])
-        : uiText('I plan to study {0} at {1}. Could you help me see how my courses from {2} would apply?', [track.program, track.school, origin]),
-      courseLines,
-      questions.join(' '),
-      uiText('I can share course descriptions, syllabi, or a transcript if helpful. Thank you for your time.'),
-      uiText('Best regards,') + '\n' + uiText('[Your name]'),
-    ].join('\n\n'),
+    topic: explicitQuestion || disciplineQuestion ? '' : topic, language, address,
+    link: link || (otherSchool ? destination.admissions || destination.website : ''),
+    source: activeDestination ? track.contactSource : 'cpDirectory',
+    subject: [title, suffix].filter(Boolean).join(' · ').slice(0, 200),
+    body: [...parts, question, closing].filter(Boolean).join('\n\n').slice(0, 7000),
+    withQuestion: revised => [...parts, revised, closing].filter(Boolean).join('\n\n').slice(0, 7000),
   };
 }
 
-function firstYearDraft(track) {
+function firstYearDraft(track, language) {
+  const text = (key, values) => uiText(key, values, language);
   return {
     to: track.contact,
-    subject: uiText('First-semester advising for {0}', [track.program]),
+    subject: text('First-semester advising for {0}', [track.program]),
     body: [
-      uiText('Hello {0} advising team,', [track.school]),
-      uiText('I plan to start {0} at {1}. Which courses should I take in my first semester, and are there any placement or advising steps to complete before I register?',
+      text('Hello {0} advising team,', [track.school]),
+      text('I plan to start {0} at {1}. Which courses should I take in my first semester, and are there any placement or advising steps to complete before I register?',
         [track.program, track.school]),
-      uiText('Thank you,') + '\n' + uiText('[Your name]'),
+      text('Thank you,') + '\n' + text('[Your name]'),
     ].join('\n\n'),
   };
 }
@@ -6804,42 +6936,117 @@ function updateMailLink() {
   const to = byId('email-recipient').dataset.address ?? '';
   const subject = byId('email-subject').value;
   const body = byId('email-body').value;
-  byId('email-app').href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const params = new URLSearchParams({ subject: subject.replace(/[\r\n]+/g, ' '), body });
+  byId('email-app').href = `mailto:${to}?${params.toString().replaceAll('+', '%20')}`;
 }
 
-function renderEmail(force = false) {
+let activeEmail = null;
+
+function renderEmail(rebuild = false) {
   const data = current();
-  const { track, stats, matches } = data;
-  const quote = state.active === 'pilot' && byId('email-purpose').value === 'quote';
+  const { track } = data;
+  const route = emailRouteKey();
+  const pilot = state.active === 'pilot';
+  byId('email-purpose-field').hidden = !pilot;
+  const quote = pilot && byId('email-purpose').value === 'quote';
   const firstYear = state.journey.kind === 'first-year' && state.journey.origin === track.campus;
-  const focused = quote || firstYear ? null : pendingCourse(data, emailConfirmationCode);
-  const draft = quote ? quoteDraft()
-    : firstYear ? firstYearDraft(track) : transferDraft(track, stats.selected, matches, focused);
-  const context = JSON.stringify([hubProfiles.language, state.active, state.journey, quote, focused?.code, draft.subject, draft.body]);
-  if (force) emailDraftEdits.delete(context);
-  if (force || context !== emailDraftKey) {
-    const editable = emailDraftEdits.get(context) ?? draft;
-    byId('email-recipient').dataset.address = draft.to;
-    byId('email-recipient').textContent = draft.to || track.contactLabel;
+  const thread = currentThread().id;
+  const previousContext = emailContexts.get(route);
+  const context = previousContext?.thread === thread ? previousContext : undefined;
+  const selected = context?.code || quote ? [] : data.stats.selected.map(course => course.code).sort();
+  const key = JSON.stringify([route, quote ? 'quote' : context?.key ?? 'plan', quote ? null : thread, selected, hubProfiles.language]);
+  if (key !== emailDraftKey || rebuild) cancelEmailRequest();
+
+  const saved = emailDrafts.get(key);
+  const raw = quote ? '' : (rebuild ? byId('email-prompt').value : saved?.prompt ?? '');
+  const { text, language } = CreditPathEmail.request(raw.trim(), hubProfiles.language);
+  const focusedCode = quote || firstYear ? '' : context?.code;
+  const activity = !text && (context?.question ?? (!focusedCode && emailActivity(route)));
+  const draft = !rebuild && saved?.edited ? saved.draft
+    : quote ? quoteDraft()
+    : firstYear && !text && !activity ? firstYearDraft(track, language)
+      : transferDraft(data, focusedCode, text, activity, language, firstYear);
+  const address = draft.address ?? draft.to ?? '';
+  if (key !== emailDraftKey || rebuild || !saved?.edited) {
+    const editable = !rebuild && saved?.edited ? saved
+      : !rebuild && saved?.polished && saved.base === draft.body ? saved
+        : { prompt: raw, subject: draft.subject, body: draft.body, base: draft.body, draft, edited: false };
+    emailDrafts.set(key, editable);
     byId('email-subject').value = editable.subject;
     byId('email-body').value = editable.body;
-    byId('email-feedback').textContent = '';
-    emailDraftKey = context;
   }
+  if (key !== emailDraftKey || rebuild) {
+    byId('email-prompt').value = raw;
+    byId('email-feedback').textContent = '';
+  }
+  emailDraftKey = key;
+  activeEmail = { key, route, draft };
+  byId('email-prompt-field').hidden = quote;
+  byId('email-recipient').dataset.address = address;
+  byId('email-recipient').textContent = address || uiText('Official college contact information');
   updateMailLink();
   if (quote) {
     byId('email-aside').innerHTML = `<h3>Compare the same certificates</h3><p>Ask for the standalone price through commercial certification. Enter the quote in Cost Comparison to compare the two routes.</p><p>${sourceLink('heritage')}</p>`;
     return;
   }
-  const [heading, tip] = firstYear
+  const [heading, tip] = firstYear && !text && !activity
     ? ['Confirm your first semester', 'Ask the college which courses and registration steps apply to your program.']
-    : focused ? ['Confirm ' + focused.code, 'The draft asks how this course would count toward your chosen program.']
-    : ['Ask about credits that need review', 'Include course codes and ask which degree requirement each course fulfills.'];
-  byId('email-aside').innerHTML = `<h3>${escapeHtml(heading)}</h3><p>${tip}</p><p>${sourceLink(track.contactSource)}</p>`;
+    : focusedCode && !text ? ['Confirm ' + focusedCode, 'The draft asks how this course would count toward your chosen program.']
+    : ['Review your draft', 'Check that the message asks the questions you want the college to answer.'];
+  const contact = emailContactLink(draft.link, draft.source ?? track.contactSource);
+  byId('email-aside').innerHTML = `<h3>${escapeHtml(heading)}</h3><p>${escapeHtml(tip)}</p><p>${contact}</p>`;
+}
+
+function emailContactLink(link, source) {
+  if (!link) return sourceLink(source);
+  try {
+    const url = new URL(link);
+    if (url.protocol === 'https:' && !url.username && !url.password) {
+      return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(uiText('Official college contact information'))}</a>`;
+    }
+  } catch {
+    // Use the existing source registry when the directory has no contact page.
+  }
+  return sourceLink(source);
+}
+
+async function polishEmail(context) {
+  if (!context || !liveAdvisorEnabled || !liveAdvisorAvailable || !context.draft.topic) return;
+  const { key, route, draft } = context;
+  const saved = emailDrafts.get(key);
+  if (!saved || saved.edited || saved.polished || emailRequest) return;
+  const controller = new AbortController();
+  emailRequest = controller;
+  try {
+    const response = await fetch('/api/advisor', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task: 'email', topic: draft.topic, language: draft.language, consent: true }),
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(22000)]),
+    });
+    if (!response.ok) return;
+    const question = CreditPathEmail.polish((await response.json()).reply);
+    if (!question || controller.signal.aborted || !liveAdvisorEnabled || activeTab !== 'email' ||
+        emailDraftKey !== key || emailRouteKey() !== route || emailDrafts.get(key) !== saved) return;
+    saved.polished = true;
+    saved.body = draft.withQuestion(question);
+    byId('email-body').value = saved.body;
+    updateMailLink();
+  } catch {
+    // The local draft is already available for editing.
+  } finally {
+    if (emailRequest === controller) emailRequest = null;
+  }
+}
+
+function rebuildEmail() {
+  if (emailDrafts.get(emailDraftKey)?.edited && !window.confirm(t('emailReplace'))) return;
+  renderEmail(true);
+  polishEmail(activeEmail);
 }
 
 async function copyEmail() {
   const value = uiText('Subject') + ': ' + byId('email-subject').value + '\n\n' + byId('email-body').value;
+  const key = emailDraftKey;
   let copied = false;
   try {
     if (navigator.clipboard) {
@@ -6849,6 +7056,7 @@ async function copyEmail() {
   } catch {
     // A file opened directly can restrict the clipboard API.
   }
+  if (key !== emailDraftKey || activeTab !== 'email') return;
   if (!copied) {
     const temporary = document.createElement('textarea');
     temporary.value = value;
@@ -6865,20 +7073,29 @@ async function copyEmail() {
   }
   if (copied) {
     byId('copy-email').focus({ preventScroll: true });
-    byId('email-feedback').textContent = 'Draft copied.';
+    byId('email-feedback').textContent = uiText('Draft copied.');
   } else {
     byId('email-body').focus();
     byId('email-body').select();
-    byId('email-feedback').textContent = 'Copy the selected message or open it in your email app.';
+    byId('email-feedback').textContent = t('emailManualCopy');
   }
 }
 
 byId('email-purpose').addEventListener('change', () => renderEmail());
-byId('refresh-email').addEventListener('click', () => renderEmail(true));
+byId('refresh-email').addEventListener('click', rebuildEmail);
+byId('email-prompt').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    rebuildEmail();
+  }
+});
 byId('copy-email').addEventListener('click', copyEmail);
 for (const id of ['email-subject', 'email-body']) {
   byId(id).addEventListener('input', () => {
-    emailDraftEdits.set(emailDraftKey, { subject: byId('email-subject').value, body: byId('email-body').value });
+    cancelEmailRequest();
+    const saved = emailDrafts.get(emailDraftKey);
+    if (saved) emailDrafts.set(emailDraftKey, { ...saved, edited: true,
+      subject: byId('email-subject').value, body: byId('email-body').value });
     updateMailLink();
   });
 }
@@ -7039,7 +7256,6 @@ function sampleState(name) {
 let state = createState(SAMPLE_PLAN ? sampleState(SAMPLE_PLAN) : readSavedState());
 let activeTab = 'overview';
 let planConfirmationCode = '';
-let emailConfirmationCode = '';
 const reviewDrafts = new Map();
 const dirtyDrafts = new Set();
 let busyImport = false;
@@ -7113,10 +7329,10 @@ function renderFirstYear() {
 }
 
 function selectPlan(target, origin, kind, startProgram = null) {
+  cancelEmailRequest();
   state.active = target;
   state.journey = { kind, origin, startProgram };
   planConfirmationCode = '';
-  emailConfirmationCode = '';
   byId('email-purpose').value = 'transfer';
   saveState();
   openTab('plan');
@@ -7387,7 +7603,7 @@ function renderCreditMatches(matches) {
     const award = course.appliedRule;
     const catalogCredits = award?.awards.every(item => item.creditBasis === 'explorer_transfer_display')
       ? award.awards.map(item => item.listedCredits + ' cr').join(' + ') : '';
-    return `<article class="match-row">
+    return `<article class="match-row" data-email-course="${escapeHtml(course.code)}">
       <div><strong>${escapeHtml(heading)}</strong><p class="help">${escapeHtml(details)}</p></div>
       ${courseStatusMarkup(course)}
       <div class="match-detail">
@@ -7618,13 +7834,17 @@ function showMessages(messages) {
         link.textContent = t(message.tab);
         actions.append(link);
       }
-      if (message.confirmationCode) {
+      if (message.emailResearch || message.confirmationCode) {
         const draft = document.createElement('button');
         draft.type = 'button';
         draft.className = 'text-button';
-        draft.dataset.openTab = 'email';
-        draft.dataset.emailPurpose = 'transfer';
-        draft.dataset.confirmationDraft = message.confirmationCode;
+        draft.addEventListener('click', () => {
+          const research = message.emailResearch;
+          if (research && research.route !== emailRouteKey()) return;
+          openEmailDraft({ key: 'chat:' + (research?.id ?? message.confirmationCode),
+            question: research?.context, code: message.confirmationCode });
+        });
+        draft.disabled = Boolean(message.emailResearch && message.emailResearch.route !== emailRouteKey());
         draft.dataset.i18n = 'draftAdvisorEmail';
         draft.textContent = t('draftAdvisorEmail');
         actions.append(draft);

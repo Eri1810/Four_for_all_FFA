@@ -134,3 +134,31 @@ test('mocked connected provider receives scoped context and only trusted source 
   mock.mock.mockImplementation(async () => { throw new DOMException('request expired', 'AbortError'); });
   assert.equal((await worker.fetch(post({ question: 'What is FAFSA?' }), env)).status, 502);
 });
+
+test('email requests share consent and quota and send only reviewed wording to the model', async t => {
+  let reservations = 0;
+  const env = { OPENAI_API_KEY: 'sk-example-key-for-mock-tests-only',
+    DB: { prepare: () => ({ bind: () => ({ first: () => { reservations++; return { request_count: 1 }; } }) }) } };
+  const email = { task: 'email', topic: 'online', language: 'es', history: ['private history'], question: 'student identifier' };
+  const provider = t.mock.method(globalThis, 'fetch', async (url, request) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const body = JSON.parse(request.body);
+    assert.equal(body.store, false);
+    assert.match(body.instructions, /Spanish/);
+    const input = JSON.parse(body.input);
+    assert.deepEqual(Object.keys(input), ['question']);
+    assert.match(input.question, /en línea/);
+    return Response.json({ status: 'completed', output: [{ type: 'message', content: [
+      { type: 'output_text', text: '¿Podrían indicarme si aceptan cursos en línea?' },
+    ] }] });
+  });
+  assert.equal((await worker.fetch(post({ ...email, consent: false }), env)).status, 403);
+  assert.equal((await worker.fetch(post({ ...email, topic: '__proto__' }), env)).status, 400);
+  assert.equal(reservations, 0);
+  assert.equal((await worker.fetch(post(email), env)).status, 200);
+  assert.equal(reservations, 1);
+  provider.mock.mockImplementation(async () => Response.json({ status: 'completed', output: [{ type: 'message', content: [
+    { type: 'output_text', text: 'Could you send this to <script>@invalid.example?' },
+  ] }] }));
+  assert.equal((await worker.fetch(post(email), env)).status, 502);
+});

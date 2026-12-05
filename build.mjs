@@ -8,6 +8,7 @@ const assetPaths = {
   '/assets/course-pdf.js': 'course-pdf.js',
   '/advisor/navigation.js': 'advisor/navigation.js',
   '/advisor/privacy.js': 'advisor/privacy.js',
+  '/advisor/email.js': 'advisor/email.js',
   '/advisor/knowledge.js': 'advisor/knowledge.js',
   '/advisor/institutions.json': 'advisor/institutions.json',
 };
@@ -23,7 +24,7 @@ const embeddedAssets = [
   'const CAMPUS_PHOTO = Uint8Array.from(atob(' + JSON.stringify(photo.toString('base64')) + '), byte => byte.charCodeAt(0));',
   'const STATIC_ASSETS = ' + JSON.stringify(Object.fromEntries(
     Object.keys(assetPaths).map((path, index) => [path, assets[index]]))) + ';',
-  ...['knowledge', 'privacy'].map(name => assets[Object.keys(assetPaths).indexOf('/advisor/' + name + '.js')]),
+  ...['knowledge', 'privacy', 'email'].map(name => assets[Object.keys(assetPaths).indexOf('/advisor/' + name + '.js')]),
   'const ADVISOR_DIRECTORY = CreditPathKnowledge.makeDirectory(JSON.parse(STATIC_ASSETS["/advisor/institutions.json"]));',
 ];
 

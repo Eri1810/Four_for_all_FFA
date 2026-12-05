@@ -76,12 +76,7 @@ function limitedText(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
-async function askOpenAI(apiKey, model, question, facts, history, language, retrieved) {
-  const { redact, blocked } = CreditPathPrivacy;
-  const summary = value => typeof value === 'string' && value.length <= 180 && !blocked(value) ? redact(value, 180) : '';
-  const context = { route: summary(facts?.route), program: summary(facts?.program) };
-  const records = retrieved.records.map(({ id, institution, summary, coverage, verifiedOn }) =>
-    ({ id, institution, summary, coverage, verifiedOn }));
+async function askOpenAI(apiKey, model, instructions, input) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 16_000);
   try {
@@ -90,9 +85,8 @@ async function askOpenAI(apiKey, model, question, facts, history, language, retr
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        instructions: INSTRUCTIONS + ' Answer in ' + language + '.',
-        input: JSON.stringify({ question, history, planContext: context, records,
-          institution: retrieved.school?.name, unidentifiedDestination: retrieved.explicitUnknown }),
+        instructions,
+        input: JSON.stringify(input),
         ...(model === DEFAULT_MODEL ? { reasoning: { effort: 'none' } } : {}),
         max_output_tokens: 500,
         store: false,
@@ -148,14 +142,38 @@ async function advisor(request, env) {
     return json({ error: 'Could not read the question.' }, 400);
   }
   if (payload?.consent !== true) return json({ error: 'Enable connected AI before sending a question.' }, 403);
-  const original = typeof payload?.question === 'string' ? payload.question.trim() : '';
-  if (!original || original.length > 1500) return json({ error: 'Use 1 to 1500 characters.' }, 400);
-  if (CreditPathPrivacy.blocked(original)) return json({ error: 'Ask without including documents.' }, 400);
-  const question = CreditPathPrivacy.redact(original);
-  const history = Array.isArray(payload.history) ? payload.history.slice(-4)
-    .filter(text => typeof text === 'string' && !CreditPathPrivacy.blocked(text))
-    .map(text => CreditPathPrivacy.redact(text, 350)) : [];
-  const retrieved = CreditPathKnowledge.retrieve(question, history, ADVISOR_DIRECTORY);
+  const requestedLanguage = payload.language;
+  const locale = typeof requestedLanguage === 'string' && Object.hasOwn(LANGUAGES, requestedLanguage)
+    ? requestedLanguage : 'en';
+  const language = LANGUAGES[locale];
+  const email = payload.task === 'email';
+  let input, instructions, sources;
+  if (email) {
+    const wording = CreditPathEmail.words(payload.topic, locale);
+    if (!wording) return json({ error: 'Choose a supported email topic.' }, 400);
+    input = { question: wording.question };
+    instructions = 'Rephrase this question politely for a student email in ' + language +
+      '. Use only the supplied question. Return only one or two short questions in a single paragraph. ' +
+      'Never add any facts, names, links, greetings, signatures, or contact information.';
+    sources = [];
+  } else {
+    const original = typeof payload.question === 'string' ? payload.question.trim() : '';
+    if (!original || original.length > 1500) return json({ error: 'Use 1 to 1500 characters.' }, 400);
+    const { redact, blocked } = CreditPathPrivacy;
+    if (blocked(original)) return json({ error: 'Ask without including documents.' }, 400);
+    const question = redact(original);
+    const history = Array.isArray(payload.history) ? payload.history.slice(-4)
+      .filter(text => typeof text === 'string' && !blocked(text))
+      .map(text => redact(text, 350)) : [];
+    const retrieved = CreditPathKnowledge.retrieve(question, history, ADVISOR_DIRECTORY);
+    const summary = value => typeof value === 'string' && value.length <= 180 && !blocked(value) ? redact(value, 180) : '';
+    const records = retrieved.records.map(({ id, institution, summary, coverage, verifiedOn }) =>
+      ({ id, institution, summary, coverage, verifiedOn }));
+    input = { question, history, planContext: { route: summary(payload.facts?.route), program: summary(payload.facts?.program) },
+      records, institution: retrieved.school?.name, unidentifiedDestination: retrieved.explicitUnknown };
+    instructions = INSTRUCTIONS + ' Answer in ' + language + '.';
+    sources = retrieved.records.flatMap(record => record.sourceIds);
+  }
 
   try {
     const reservation = await env.DB.prepare(RESERVE_REQUEST).bind(DAILY_REQUEST_LIMIT).first();
@@ -165,14 +183,12 @@ async function advisor(request, env) {
     return json({ error: 'Connected AI is unavailable.' }, 503);
   }
 
-  const requestedLanguage = payload.language;
-  const language = typeof requestedLanguage === 'string' && Object.hasOwn(LANGUAGES, requestedLanguage)
-    ? LANGUAGES[requestedLanguage] : LANGUAGES.en;
   try {
     const model = limitedText(env.OPENAI_MODEL, 80) || DEFAULT_MODEL;
-    const result = await askOpenAI(apiKey, model, question, payload.facts, history, language, retrieved);
-    const sources = retrieved.records.flatMap(record => record.sourceIds);
-    return result.issue ? modelUnavailable(result.issue) : json({ reply: result.reply, sources });
+    const result = await askOpenAI(apiKey, model, instructions, input);
+    if (result.issue) return modelUnavailable(result.issue);
+    if (email && !CreditPathEmail.polish(result.reply)) return modelUnavailable({ code: 'invalid_email_draft' });
+    return json({ reply: result.reply, sources });
   } catch (error) {
     if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
       return modelUnavailable({ code: 'provider_timeout' });

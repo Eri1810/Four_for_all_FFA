@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 after(() => browser.close());
 const origin = 'http://creditpath.test';
 
-async function workspace(t, viewport, { connected = false, app = worker } = {}) {
+async function workspace(t, viewport, { connected = false, app = worker, sample = '' } = {}) {
   const page = await browser.newPage({ viewport });
   const issues = [];
   const posts = [];
@@ -37,6 +37,8 @@ async function workspace(t, viewport, { connected = false, app = worker } = {}) 
       if (request.method() === 'GET') return route.fulfill({ json: { available: true } });
       const payload = request.postDataJSON();
       posts.push(payload);
+      if (payload.task === 'email') return route.fulfill({ json: { reply: payload.topic === 'online'
+        ? 'Could you let me know whether an online section would count?' : '<img src=x>?' } });
       if (/service error/.test(payload.question)) return route.fulfill({ status: 502, json: { error: 'Unavailable' } });
       return route.fulfill({ json: {
         reply: 'Mocked connected answer <img id="unsafe-advisor-image" src=x onerror="alert(1)">',
@@ -47,7 +49,7 @@ async function workspace(t, viewport, { connected = false, app = worker } = {}) 
     await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers),
       body: Buffer.from(await response.arrayBuffer()) });
   });
-  await page.goto(origin + '/#/ai-advisor');
+  await page.goto(origin + '/' + (sample ? '?example=' + sample : '') + '#/ai-advisor');
   await page.locator('#chat-question').waitFor();
   t.after(async () => {
     await page.close();
@@ -353,6 +355,193 @@ if (process.env.CREDITPATH_VISUAL_BEFORE) {
       assert.deepEqual(await styles(before), await styles(after));
       assert.equal(await before.locator('#chat-prompts button').count(), 6);
       assert.equal(await after.locator('#chat-prompts').count(), 0);
+    }
+  });
+}
+
+test('email uses research, selected courses, and a pending transfer result without changing its status', async t => {
+  const { page } = await workspace(t, { width: 1250, height: 950 });
+  await page.locator('#transfer-tab').click();
+  await page.locator('#current-college').selectOption('bmcc');
+  for (const [code, name, credits, progress] of [
+    ['MAT 301', 'Calculus I', '4', 'completed'],
+    ['ABC 919', 'Independent study', '2', 'planned'],
+  ]) {
+    await page.locator('#manual-course').click();
+    const row = page.locator('[data-course-edit="code"]').last();
+    await row.fill(code);
+    const index = await page.locator('[data-course-edit="code"]').count() - 1;
+    await page.locator('[data-course-edit="name"]').nth(index).fill(name);
+    await page.locator('[data-course-edit="credits"]').nth(index).fill(credits);
+    await page.locator('[data-course-edit="progress"]').nth(index).selectOption(progress);
+  }
+  await page.locator('#save-courses').click();
+  await page.locator('#transfer-destination button[type="submit"]').click();
+  const summary = page.locator('#plan-summary .actions button');
+  assert.deepEqual(await summary.evaluateAll(nodes => nodes.map(node => node.dataset.openTab)), ['finance', 'advisor', 'email']);
+
+  const picks = page.locator('#course-list [data-course-field="selected"]:enabled');
+  const picked = [];
+  for (const checkbox of (await picks.all()).slice(0, 2)) {
+    await checkbox.check();
+    picked.push(await checkbox.evaluate(input => input.closest('.course').querySelector('.course-code').textContent.split(' · ')[0]));
+  }
+  assert.equal(picked.length, 2);
+  await page.locator('#plan-email-action').click();
+  const fromPlan = await page.locator('#email-body').inputValue();
+  for (const code of picked) assert.ok(fromPlan.includes('• ' + code));
+  await page.locator('#plan-tab').click();
+
+  const pending = page.locator('#credit-matches [data-confirm-course="ABC 919"]');
+  await pending.click();
+  await page.locator('#email-prompt').waitFor();
+  assert.match(await page.locator('#email-subject').inputValue(), /ABC 919/);
+  const draft = await page.locator('#email-body').inputValue();
+  assert.match(draft, /ABC 919 Independent study \(2 credits, Planned, Needs confirmation\)/);
+  assert.match(draft, /Borough of Manhattan Community College/);
+  assert.doesNotMatch(draft, /MAT 301|Grade/);
+  await page.locator('#plan-tab').click();
+  assert.equal(await pending.count(), 1);
+
+  await page.locator('#advisor-tab').click();
+  await ask(page, 'What is FAFSA?');
+  const online = await ask(page, 'Will my online calculus course transfer?');
+  await online.getByRole('button', { name: 'Draft advisor email' }).click();
+  const contextual = await page.locator('#email-body').inputValue();
+  assert.match(contextual, /online section|online coursework/i);
+  assert.match(contextual, /MAT 301 Calculus I \(4 credits, Completed/);
+  assert.doesNotMatch(contextual, /FAFSA|ABC 919/);
+
+  await page.locator('#email-prompt').fill('Can I take MAT 301 and ABC 919 together?');
+  await page.locator('#email-prompt').press('Enter');
+  const multiple = await page.locator('#email-body').inputValue();
+  assert.match(multiple, /MAT 301 Calculus I/);
+  assert.match(multiple, /ABC 919 Independent study/);
+  assert.match(multiple, /take MAT 301 and ABC 919 together/);
+  assert.equal((multiple.match(/^• MAT 301/gm) ?? []).length, 1);
+  await page.locator('#email-prompt').fill('Will BIO 999 transfer to Columbia?');
+  await page.locator('#refresh-email').click();
+  assert.match(await page.locator('#email-body').inputValue(), /Columbia University/);
+  assert.match(await page.locator('#email-body').inputValue(), /• BIO 999/);
+  assert.doesNotMatch(await page.locator('#email-body').inputValue(), /MAT 301|ABC 919/);
+  assert.equal(await page.locator('#email-recipient').getAttribute('data-address'), '');
+  assert.match(await page.locator('#email-aside a').getAttribute('href'), /columbia\.edu/);
+});
+
+test('email copy, mailto, rebuild confirmation and profile isolation preserve edited drafts', async t => {
+  const { page } = await workspace(t, { width: 390, height: 844 });
+  await page.goto(origin + '/#/advisor-email-draft');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: value => { window.copiedDraft = value; } } });
+  });
+  await page.locator('#email-subject').fill('My edited subject');
+  await page.locator('#email-body').fill('My edited message.');
+  await page.locator('#copy-email').click();
+  assert.equal(await page.evaluate(() => window.copiedDraft), 'Subject: My edited subject\n\nMy edited message.');
+  assert.match(await page.locator('#email-feedback').innerText(), /Draft copied/);
+  const mail = new URL(await page.locator('#email-app').getAttribute('href'));
+  assert.equal(mail.protocol, 'mailto:');
+  assert.equal(mail.searchParams.get('subject'), 'My edited subject');
+  assert.equal(mail.searchParams.get('body'), 'My edited message.');
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => { throw new Error('blocked'); };
+    document.execCommand = () => false;
+  });
+  await page.locator('#copy-email').click();
+  assert.match(await page.locator('#email-feedback').innerText(), /message and the subject/);
+  assert.ok(await page.locator('#email-body').evaluate(node => node.selectionEnd > node.selectionStart));
+
+  await page.goto(origin + '/#/ai-advisor');
+  await page.goto(origin + '/#/advisor-email-draft');
+  assert.equal(await page.locator('#email-body').inputValue(), 'My edited message.');
+  await page.locator('#email-prompt').fill('Can I graduate earlier?');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('#refresh-email').click();
+  assert.equal(await page.locator('#email-body').inputValue(), 'My edited message.');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#refresh-email').click();
+  assert.match(await page.locator('#email-subject').inputValue(), /Degree completion timeline/);
+  await page.locator('#email-body').fill('A private edited draft.');
+  await page.locator('#toggle-sidebar').click();
+  await page.locator('#profile-button').click();
+  await page.locator('#profile-name').fill('Second student');
+  await page.locator('#profile-create-form button').click();
+  await page.goto(origin + '/#/advisor-email-draft');
+  assert.doesNotMatch(await page.locator('#email-body').inputValue(), /private edited draft/);
+});
+
+test('connected email uses a minimal payload and retains the local draft after invalid output', async t => {
+  const { page, posts } = await workspace(t, { width: 1250, height: 950 }, { connected: true });
+  await page.locator('#use-live-advisor').check();
+  await page.goto(origin + '/#/advisor-email-draft');
+  await page.locator('#email-prompt').fill('Can I take this course online?');
+  await page.locator('#refresh-email').click();
+  await page.waitForFunction(() => document.querySelector('#email-body').value.includes('whether an online section would count'));
+  assert.deepEqual(posts.at(-1), { task: 'email', topic: 'online', language: 'en', consent: true });
+  await page.locator('#email-prompt').fill('Financial aid after transferring; student ID: 12345678');
+  await page.locator('#refresh-email').click();
+  await page.waitForResponse(response => response.url().endsWith('/api/advisor') && response.request().method() === 'POST');
+  assert.match(await page.locator('#email-body').inputValue(), /What financial aid can I apply for/);
+  assert.doesNotMatch(await page.locator('#email-body').inputValue(), /12345678|<img/);
+  assert.deepEqual(posts.at(-1), { task: 'email', topic: 'aid', language: 'en', consent: true });
+});
+
+test('email supports first-year advice, language overrides, and the existing flight quote', async t => {
+  const { page } = await workspace(t, { width: 1250, height: 950 }, { sample: 'first-year' });
+  await page.locator('#email-tab').click();
+  await page.locator('#email-subject').waitFor();
+  assert.match(await page.locator('#email-subject').inputValue(), /First-semester advising/);
+  const subjects = new Set();
+  for (const language of ['en', 'es', 'fr', 'zh', 'vi', 'my']) {
+    await page.locator('#hub-language').selectOption(language);
+    subjects.add(await page.locator('#email-subject').inputValue());
+  }
+  assert.equal(subjects.size, 6);
+  await page.locator('#hub-language').selectOption('es');
+  assert.match(await page.locator('#email-subject').inputValue(), /Asesoría para el primer semestre/);
+  await page.getByLabel('¿Qué quieres preguntarle a tu asesor?').fill('Can I graduate earlier? in English');
+  await page.locator('#refresh-email').click();
+  assert.match(await page.locator('#email-subject').inputValue(), /Degree completion timeline/);
+  assert.match(await page.locator('#email-body').inputValue(), /Thank you,/);
+
+  const regular = (await workspace(t, { width: 1250, height: 950 })).page;
+  await regular.locator('#transfer-tab').click();
+  await regular.locator('#transfer-school').selectOption('vaughn');
+  await regular.locator('#transfer-major').selectOption('pilot');
+  await regular.locator('#transfer-destination button[type="submit"]').click();
+  await regular.locator('#email-tab').click();
+  await regular.locator('#email-purpose').selectOption('quote', { timeout: 3000 });
+  assert.match(await regular.locator('#email-subject').inputValue(), /commercial pilot/);
+  assert.equal(await regular.locator('#email-recipient').getAttribute('data-address'), 'info@heritageflightacademy.com');
+  assert.equal(await regular.locator('#email-prompt').isVisible(), false);
+});
+
+if (process.env.CREDITPATH_EMAIL_VISUAL_BEFORE) {
+  test('email keeps existing control styles and other views pixel-identical at both sizes', async t => {
+    const baseline = await import(pathToFileURL(process.env.CREDITPATH_EMAIL_VISUAL_BEFORE));
+    const screenshots = process.env.CREDITPATH_SCREENSHOTS || output;
+    await mkdir(screenshots, { recursive: true });
+    for (const viewport of [{ width: 1250, height: 950 }, { width: 390, height: 844 }]) {
+      const before = (await workspace(t, viewport, { app: baseline.default })).page;
+      const after = (await workspace(t, viewport)).page;
+      for (const route of ['', 'transfer-credits', 'semester-plan', 'cost-comparison', 'ai-advisor', 'advisor-email-draft']) {
+        const files = [];
+        for (const [label, page] of [['before', before], ['after', after]]) {
+          await page.goto(origin + '/#/' + route);
+          await page.locator('#advisor-service-status').filter({ hasText: 'unavailable' }).waitFor({ state: 'attached' });
+          await page.evaluate(() => document.fonts.ready);
+          files.push(await page.screenshot({ path: join(screenshots, (route || 'home') + '-' + viewport.width + '-' + label + '.png'),
+            animations: 'disabled' }));
+        }
+        if (route !== 'advisor-email-draft') assert.deepEqual(files[0], files[1], route || 'home');
+      }
+      const styles = page => page.evaluate(() => ['#email-subject', '#email-body', '#copy-email', '#refresh-email', '#email-app', '#email-aside']
+        .map(selector => {
+          const style = getComputedStyle(document.querySelector(selector));
+          return ['fontFamily', 'fontSize', 'fontWeight', 'color', 'backgroundColor', 'padding', 'border',
+            'borderRadius', 'boxShadow', 'width', 'textAlign'].map(prop => style[prop]);
+        }));
+      assert.deepEqual(await styles(before), await styles(after));
     }
   });
 }

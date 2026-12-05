@@ -80,3 +80,11 @@ node --test advisor/test.mjs
 ```
 
 To move the snapshot forward, review the new IPEDS data dictionary, update the pinned ZIP and CSV version in the importer, verify alias overrides against UNITIDs, and rerun the tests. To add policy coverage, read the official policy, register its HTTPS URL, add a date and institution ID in `knowledge.js`, state its scope and catalog year where known, and add a retrieval test. Keep equating a course to an institution’s documented credit rule in the existing course engine.
+
+## Advisor email drafts
+
+Open Advisor Email Draft, enter an optional question, and choose Rebuild draft or press Enter. The plan’s existing email action opens a draft for the current route. Needs confirmation opens the draft for that course. An eligible Advisor reply can open a draft scoped to that question. The email editor remains editable, and rebuilding asks before replacing manual edits. Drafts and recent activity are kept in browser memory for the current page session.
+
+When there is no prompt, the draft can use a recent course result, an admissions or scholarship action, or a relevant question from the selected Advisor conversation. It uses the topic and relevant course identifiers, without copying the activity history into the message. The draft distinguishes course progress and pairs any possible equivalency with a request for confirmation. It uses existing plan contacts and directory pages and leaves the address empty when there is no matching verified contact.
+
+The local template works without a provider. If connected AI is already enabled, eligible draft requests can ask the shared `/api/advisor` endpoint to rephrase the question paragraph. The request sends an allowed topic, language and consent flag. The Worker constructs the text to rephrase. The student’s prompt, plan, recipient, course list and conversation stay in the browser for this workflow. The local draft is available immediately and remains if the response fails validation. Subject, recipient, course facts and closing come from local context. Use Copy draft or Open email app after reviewing the result. CreditPath does not send the email.
