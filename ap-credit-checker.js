@@ -71,13 +71,19 @@
 
   function normalize(value) {
     return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
-      .replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
     node.textContent = text;
     if (className) node.className = className;
+    return node;
+  }
+
+  function officialText(text) {
+    const node = element('bdi', text);
+    node.setAttribute('data-original-content', '');
     return node;
   }
 
@@ -105,7 +111,10 @@
   function showOptions() {
     const query = selected ? '' : normalize(school.value);
     const words = query.split(' ').filter(Boolean);
-    matches = campuses.filter(campus => words.every(word => campus.search.includes(word)));
+    matches = campuses.filter(campus => {
+      const borough = normalize(uiText(campus.borough));
+      return words.every(word => campus.search.includes(word) || borough.includes(word));
+    });
     setActive(-1);
     options.replaceChildren(...matches.map((campus, index) => {
       const option = element('li', '', 'ap-option');
@@ -113,8 +122,11 @@
       option.dataset.index = index;
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
-      option.setAttribute('data-original-content', '');
-      option.append(element('strong', campus.name), element('small', `${campus.borough} · ${campus.address}`, 'muted'));
+      const name = element('strong', '');
+      name.append(officialText(campus.name));
+      const location = element('small', '', 'muted');
+      location.append(element('span', campus.borough), ' · ', officialText(campus.address));
+      option.append(name, location);
       return option;
     }));
     options.hidden = matches.length === 0;
@@ -154,17 +166,16 @@
     return priorScoresVerified ? String(minimum) : `${minimum} (lowest verified)`;
   }
 
-  function startResult(title, outcome, context, apScore) {
+  function startResult(title, outcome, examId, apScore, campus) {
     const heading = element('h3', title);
     heading.id = 'ap-result-heading';
     result.dataset.outcome = outcome;
     result.replaceChildren(heading);
-    if (!context) return;
+    if (!examId) return;
 
     const selection = element('p', '', 'muted');
-    const name = element('span', context);
-    name.setAttribute('data-original-content', '');
-    selection.append(name, ' · ', element('span', `Score ${apScore}`));
+    if (campus) selection.append(officialText(campus.name), ' · ');
+    selection.append(element('span', `AP ${exams.get(examId)}`), ' · ', element('span', `Score ${apScore}`));
     result.append(selection);
   }
 
@@ -192,8 +203,8 @@
       ['Placement into', rule.placement],
     ]) {
       if (value == null || value === '') continue;
-      const fact = element('dd', String(value));
-      fact.setAttribute('data-original-content', '');
+      const fact = element('dd', '');
+      fact.append(officialText(String(value)));
       details.append(element('dt', label), fact);
     }
     if (details.children.length) container.append(details);
@@ -212,20 +223,20 @@
       appendUnverifiedSource(result, campus, policy);
       return;
     }
-    startResult(outcomes[rule.outcome], rule.outcome, `${campus.name} · AP ${exams.get(examId)}`, apScore);
+    startResult(outcomes[rule.outcome], rule.outcome, examId, apScore, campus);
     appendPolicyResult(result, policy, rule);
   }
 
   function renderComparison(examId, apScore) {
-    startResult('Comparison results', 'comparison', `AP ${exams.get(examId)}`, apScore);
+    startResult('Comparison results', 'comparison', examId, apScore);
     const grid = element('div', '', 'ap-comparison-grid');
     for (const campus of campuses) {
       const policy = AP_CREDIT_POLICIES[campus.id]?.[examId];
       if (!policy?.rules.some(rule => rule.scores.length)) continue;
       const rule = ruleForScore(policy, apScore);
       const card = element('article', '', 'panel ap-comparison-card');
-      const name = element('h4', campus.name);
-      name.setAttribute('data-original-content', '');
+      const name = element('h4', '');
+      name.append(officialText(campus.name));
       card.append(name);
       const details = element('dl', '', 'ap-details');
       details.append(element('dt', 'Minimum qualifying score'), element('dd', minimumQualifyingScore(policy)));
@@ -251,11 +262,7 @@
     result.hidden = true;
   }
 
-  exam.append(...Array.from(exams, ([id, name]) => {
-    const option = new Option(name, id);
-    option.setAttribute('data-original-content', '');
-    return option;
-  }));
+  exam.append(...Array.from(exams, ([id, name]) => new Option(name, id)));
   byId('ap-school-help').textContent = `${institutionCount} NYC schools across all five boroughs.`;
   byId('ap-directory-sources').append(...AP_SCHOOL_DIRECTORY.sources.map(({ label, url }) => sourceLink(label, url)));
 
@@ -289,8 +296,26 @@
     const option = event.target.closest('[role="option"]');
     if (option) choose(matches[Number(option.dataset.index)]);
   });
+  const requiredMessages = [
+    [school, 'Choose a college or campus from the search results.'],
+    [exam, 'Choose an AP exam'],
+    [score, 'Choose a score'],
+  ];
+  for (const [field, message] of requiredMessages) {
+    field.addEventListener('invalid', () => {
+      if (document.documentElement.lang === 'ar' && field.validity.valueMissing) {
+        field.setCustomValidity(uiText(message));
+      }
+    });
+  }
+  byId('hub-language').addEventListener('change', () => {
+    for (const [field] of requiredMessages) field.setCustomValidity('');
+  });
   for (const field of [exam, score]) {
-    field.addEventListener('change', () => { result.hidden = true; });
+    field.addEventListener('change', () => {
+      field.setCustomValidity('');
+      result.hidden = true;
+    });
   }
   byId('ap-modes').addEventListener('change', updateMode);
   updateMode();
